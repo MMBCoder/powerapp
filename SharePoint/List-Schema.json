@@ -1,0 +1,298 @@
+{
+  "$schema": "./List-Schema.schema.json",
+  "schemaVersion": "1.0.0",
+  "description": "Single source of truth for the CDP_Project_Intake SharePoint list. Read by Provision-CDPProjectIntake.ps1, Validation-Script.ps1, Set-CDPIntakePermissions.ps1, the canvas app validators and the unit tests. Internal names are identical in every tenant; never rename them.",
+  "list": {
+    "title": "CDP_Project_Intake",
+    "url": "Lists/CDP_Project_Intake",
+    "template": "GenericList",
+    "description": "CDP project intake requests submitted through the CDP Project Intake app. System of record for CDP ticket numbers.",
+    "enableAttachments": true,
+    "enableVersioning": true,
+    "majorVersionLimit": 100,
+    "enableFolderCreation": false,
+    "itemLevelSecurity": {
+      "readSecurity": "AllUsersReadAccessOnItemsTheyCreate",
+      "writeSecurity": "WriteOnlyMyItems"
+    }
+  },
+  "fields": [
+    {
+      "internalName": "Title",
+      "displayName": "Project Name",
+      "type": "Text",
+      "builtIn": true,
+      "required": true,
+      "maxLength": 120,
+      "description": "Short name of the requested project. Trimmed by the app; maximum 120 characters.",
+      "owner": "Requester"
+    },
+    {
+      "internalName": "Description",
+      "displayName": "Project Description",
+      "type": "Note",
+      "required": true,
+      "numberOfLines": 10,
+      "richText": false,
+      "description": "Objective, business problem, expected deliverables, scope of work and expected outcome.",
+      "owner": "Requester"
+    },
+    {
+      "internalName": "RequestedBy",
+      "displayName": "Requested By",
+      "type": "User",
+      "required": false,
+      "userSelectionMode": "PeopleOnly",
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Set by the backend from the server-stamped Created By identity. Never trusted from the client.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "RequesterEmail",
+      "displayName": "Requester Email",
+      "type": "Text",
+      "required": true,
+      "maxLength": 255,
+      "indexed": true,
+      "showInEditForm": false,
+      "description": "Requester's Microsoft 365 sign-in address (UPN), captured from User().Email and normalised by the backend to the Created By identity.",
+      "owner": "Requester (verified by backend)"
+    },
+    {
+      "internalName": "SubmissionDate",
+      "displayName": "Submission Date",
+      "type": "DateTime",
+      "dateFormat": "DateTime",
+      "required": true,
+      "showInEditForm": false,
+      "description": "Normalised by the backend to the SharePoint Created timestamp (server time).",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "ExpectedGoLiveDate",
+      "displayName": "Expected Go-Live Date",
+      "type": "DateTime",
+      "dateFormat": "DateOnly",
+      "required": true,
+      "description": "Requested go-live date. Date-only column; interpreted in the site's regional time zone.",
+      "owner": "Requester"
+    },
+    {
+      "internalName": "TicketNumber",
+      "displayName": "Ticket Number",
+      "type": "Text",
+      "required": false,
+      "maxLength": 50,
+      "indexed": true,
+      "enforceUniqueValues": true,
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "CDP-YYMMDDHHMMSS-<item ID, min 6 digits>. Generated only by the CDP - Process Request Core flow. Unique and indexed.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "Status",
+      "displayName": "Status",
+      "type": "Choice",
+      "required": true,
+      "indexed": true,
+      "format": "Dropdown",
+      "choices": ["Submitted", "Under Review", "In Progress", "Completed", "Rejected"],
+      "defaultValue": "Submitted",
+      "showInNewForm": false,
+      "description": "Business status of the request. Maintained by the CDP team.",
+      "owner": "CDP Team"
+    },
+    {
+      "internalName": "FlowProcessingStatus",
+      "displayName": "Flow Processing Status",
+      "type": "Choice",
+      "required": true,
+      "indexed": true,
+      "format": "Dropdown",
+      "choices": ["Pending", "Processed", "Failed"],
+      "defaultValue": "Pending",
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Backend ticket-processing state. Processed means a ticket was issued and persisted.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "FlowError",
+      "displayName": "Flow Error",
+      "type": "Note",
+      "required": false,
+      "numberOfLines": 6,
+      "richText": false,
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Administrative diagnostics written by the flows (newest entry first). Never shown to requesters.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "NotificationStatus",
+      "displayName": "Notification Status",
+      "type": "Choice",
+      "required": false,
+      "indexed": true,
+      "format": "Dropdown",
+      "choices": ["Pending", "Sent", "Failed"],
+      "defaultValue": "Pending",
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Email notification state, tracked separately from ticket processing so a failed email never invalidates a ticket.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "TeamNotifiedOn",
+      "displayName": "CDP Team Notified On",
+      "type": "DateTime",
+      "dateFormat": "DateTime",
+      "required": false,
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "When the CDP team notification was sent. Blank means not yet sent; retries send only when blank.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "RequesterNotifiedOn",
+      "displayName": "Requester Notified On",
+      "type": "DateTime",
+      "dateFormat": "DateTime",
+      "required": false,
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "When the requester confirmation was sent. Blank means not yet sent; retries send only when blank.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "ItemSecurityStatus",
+      "displayName": "Item Security Status",
+      "type": "Choice",
+      "required": false,
+      "indexed": true,
+      "format": "Dropdown",
+      "choices": ["Pending", "Restricted", "Failed", "Not Applicable"],
+      "defaultValue": "Pending",
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Restricted means the requester's access to this item was reduced to Read after processing.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "ProcessingAttempts",
+      "displayName": "Processing Attempts",
+      "type": "Number",
+      "required": false,
+      "minimumValue": 0,
+      "decimals": 0,
+      "defaultValue": "0",
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Number of processing runs for this item. Automatic retries stop at the configured maximum.",
+      "owner": "Backend"
+    },
+    {
+      "internalName": "LastProcessedOn",
+      "displayName": "Last Processed On",
+      "type": "DateTime",
+      "dateFormat": "DateTime",
+      "required": false,
+      "showInNewForm": false,
+      "showInEditForm": false,
+      "description": "Timestamp of the most recent processing attempt.",
+      "owner": "Backend"
+    }
+  ],
+  "views": [
+    {
+      "title": "All Requests",
+      "setAsDefault": true,
+      "fields": ["ID", "TicketNumber", "LinkTitle", "Status", "ExpectedGoLiveDate", "SubmissionDate", "Author", "FlowProcessingStatus"],
+      "query": "<OrderBy><FieldRef Name='ID' Ascending='FALSE' /></OrderBy>",
+      "rowLimit": 50,
+      "paged": true
+    },
+    {
+      "title": "Open Requests",
+      "setAsDefault": false,
+      "fields": ["ID", "TicketNumber", "LinkTitle", "Status", "ExpectedGoLiveDate", "SubmissionDate", "Author"],
+      "query": "<Where><And><Neq><FieldRef Name='Status' /><Value Type='Choice'>Completed</Value></Neq><Neq><FieldRef Name='Status' /><Value Type='Choice'>Rejected</Value></Neq></And></Where><OrderBy><FieldRef Name='ExpectedGoLiveDate' Ascending='TRUE' /></OrderBy>",
+      "rowLimit": 50,
+      "paged": true
+    },
+    {
+      "title": "Needs Attention",
+      "setAsDefault": false,
+      "fields": ["ID", "LinkTitle", "TicketNumber", "FlowProcessingStatus", "NotificationStatus", "ItemSecurityStatus", "ProcessingAttempts", "LastProcessedOn", "FlowError", "Created"],
+      "query": "<Where><Or><Or><Eq><FieldRef Name='FlowProcessingStatus' /><Value Type='Choice'>Failed</Value></Eq><Eq><FieldRef Name='NotificationStatus' /><Value Type='Choice'>Failed</Value></Eq></Or><Or><Eq><FieldRef Name='ItemSecurityStatus' /><Value Type='Choice'>Failed</Value></Eq><Eq><FieldRef Name='FlowProcessingStatus' /><Value Type='Choice'>Pending</Value></Eq></Or></Or></Where><OrderBy><FieldRef Name='ID' Ascending='FALSE' /></OrderBy>",
+      "rowLimit": 100,
+      "paged": true
+    },
+    {
+      "title": "My Requests",
+      "setAsDefault": false,
+      "fields": ["ID", "TicketNumber", "LinkTitle", "Status", "ExpectedGoLiveDate", "SubmissionDate"],
+      "query": "<Where><Eq><FieldRef Name='Author' /><Value Type='Integer'><UserID Type='Integer' /></Value></Eq></Where><OrderBy><FieldRef Name='ID' Ascending='FALSE' /></OrderBy>",
+      "rowLimit": 50,
+      "paged": true
+    }
+  ],
+  "permissions": {
+    "breakListInheritance": true,
+    "copyRoleAssignmentsWhenBreaking": true,
+    "roleDefinitions": [
+      {
+        "name": "CDP Intake Submitter",
+        "description": "CDP Project Intake requesters: create requests, add attachments and read/edit only their own items (enforced by list item-level security). Cannot delete.",
+        "cloneRoleType": "Contributor",
+        "include": [],
+        "exclude": ["DeleteListItems", "DeleteVersions", "ManagePersonalViews"]
+      },
+      {
+        "name": "CDP Intake Reviewer",
+        "description": "CDP team: read and update every request (Override List Behaviors bypasses item-level security). Cannot delete requests.",
+        "cloneRoleType": "Contributor",
+        "include": ["CancelCheckout"],
+        "exclude": ["DeleteListItems", "DeleteVersions"]
+      },
+      {
+        "name": "CDP Intake Automation",
+        "description": "Flow connection account: read/update every request and restrict item permissions after processing. Cannot delete.",
+        "cloneRoleType": "Contributor",
+        "include": ["CancelCheckout", "ManagePermissions", "EnumeratePermissions"],
+        "exclude": ["DeleteListItems", "DeleteVersions"]
+      }
+    ],
+    "groups": [
+      {
+        "key": "requesters",
+        "defaultTitle": "CDP Intake Requesters",
+        "description": "Employees allowed to submit CDP project requests.",
+        "role": "CDP Intake Submitter"
+      },
+      {
+        "key": "reviewers",
+        "defaultTitle": "CDP Intake Reviewers",
+        "description": "CDP team members who review and manage every request.",
+        "role": "CDP Intake Reviewer"
+      },
+      {
+        "key": "automation",
+        "defaultTitle": "CDP Intake Automation",
+        "description": "Service account used by the CDP Project Intake flow connections.",
+        "role": "CDP Intake Automation"
+      }
+    ],
+    "revokeAssociatedMemberGroup": true,
+    "revokeAssociatedVisitorGroup": true,
+    "itemLockdown": {
+      "requesterRoleDefinitionId": 1073741826,
+      "requesterRoleDefinitionType": "Reader",
+      "submitterRoleName": "CDP Intake Submitter"
+    },
+    "uniqueScopeWarningThreshold": 4000,
+    "uniqueScopeFailureThreshold": 45000
+  }
+}

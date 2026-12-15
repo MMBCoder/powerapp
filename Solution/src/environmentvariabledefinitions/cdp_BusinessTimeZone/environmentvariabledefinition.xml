@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="cdp_BusinessTimeZone">
+  <defaultvalue>India Standard Time</defaultvalue>
+  <description default="Windows time zone ID used for the ticket timestamp and email dates (e.g. India Standard Time, GMT Standard Time, Eastern Standard Time). Must match the SharePoint site's regional time zone. Changing it never alters tickets already issued.">
+    <label description="Windows time zone ID used for the ticket timestamp and email dates (e.g. India Standard Time, GMT Standard Time, Eastern Standard Time). Must match the SharePoint site's regional time zone. Changing it never alters tickets already issued." languagecode="1033" />
+  </description>
+  <displayname default="CDP Business Time Zone">
+    <label description="CDP Business Time Zone" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

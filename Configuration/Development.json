@@ -1,0 +1,44 @@
+{
+  "$schema": "./configuration.schema.json",
+  "environment": "Development",
+  "description": "Example development tenant (Tenant A). Replace the contoso values with your own development tenant before running any script.",
+  "tenant": {
+    "name": "Tenant A - Contoso (development)",
+    "tenantDomain": "contoso.onmicrosoft.com",
+    "pnpClientId": "<<PNP-ENTRA-APP-CLIENT-ID>>"
+  },
+  "sharePoint": {
+    "siteUrl": "https://contoso.sharepoint.com/sites/CDPIntake-Dev",
+    "listTitle": "CDP_Project_Intake",
+    "listId": "",
+    "automationAccount": "svc-cdpintake-dev@contoso.com",
+    "groups": {
+      "requesters": { "title": "CDP Intake Requesters", "members": ["EveryoneExceptExternalUsers"] },
+      "reviewers": { "title": "CDP Intake Reviewers", "members": ["cdp-team-dev@contoso.com"] },
+      "automation": { "title": "CDP Intake Automation", "members": ["svc-cdpintake-dev@contoso.com"] }
+    }
+  },
+  "powerPlatform": {
+    "environmentUrl": "https://contoso-cdp-dev.crm.dynamics.com/",
+    "solutionUniqueName": "CDPProjectIntake",
+    "appShareGroup": "SG-CDP-Intake-Users-Dev"
+  },
+  "environmentVariables": {
+    "cdp_SharePointSiteUrl": "https://contoso.sharepoint.com/sites/CDPIntake-Dev",
+    "cdp_SharePointListName": "CDP_Project_Intake",
+    "cdp_TeamEmail": "cdp-team-dev@contoso.com",
+    "cdp_BusinessTimeZone": "India Standard Time",
+    "cdp_BrandName": "CDP",
+    "cdp_HeaderTitle": "CDP Project Intake (DEV)",
+    "cdp_PrimaryColor": "#155EEF",
+    "cdp_SecondaryColor": "#101828",
+    "cdp_SupportEmail": "cdp-support-dev@contoso.com",
+    "cdp_AdminAlertEmail": "cdp-admins-dev@contoso.com",
+    "cdp_LogoUrl": "builtin",
+    "cdp_ItemLockdownEnabled": "true"
+  },
+  "connectionReferences": {
+    "cdp_CDPIntakeSharePoint": "",
+    "cdp_CDPIntakeOutlook": ""
+  }
+}

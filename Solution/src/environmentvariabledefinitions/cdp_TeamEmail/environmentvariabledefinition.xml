@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="cdp_TeamEmail">
+  <description default="Mailbox or distribution list that receives every new-request notification.">
+    <label description="Mailbox or distribution list that receives every new-request notification." languagecode="1033" />
+  </description>
+  <displayname default="CDP Team Email">
+    <label description="CDP Team Email" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

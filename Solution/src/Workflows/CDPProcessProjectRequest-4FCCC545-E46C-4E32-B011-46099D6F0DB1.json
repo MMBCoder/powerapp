@@ -1,0 +1,210 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cdp_CDPIntakeSharePoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "CDP SharePoint Site URL (cdp_SharePointSiteUrl)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SharePointSiteUrl"
+          }
+        },
+        "CDP SharePoint List Name (cdp_SharePointListName)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SharePointListName"
+          }
+        }
+      },
+      "triggers": {
+        "When_an_item_is_created": {
+          "type": "OpenApiConnection",
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnNewItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)')",
+              "table": "@parameters('CDP SharePoint List Name (cdp_SharePointListName)')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "metadata": {
+            "operationMetadataId": "6f0d2a4e-6f43-4b7a-9a43-0f1d5b8c2c11"
+          }
+        }
+      },
+      "actions": {
+        "Run_Core_Processing": {
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "02d1e4cb-8a3d-4d93-8235-539f59fe6d10"
+            },
+            "body": {
+              "number": "@triggerOutputs()?['body/ID']",
+              "text": "Initial"
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "cd52630a-4b65-584a-9e8f-cb69226629f3"
+          }
+        },
+        "Scope_Core_Failure": {
+          "type": "Scope",
+          "actions": {
+            "Http_Get_Failed_Item": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+                  "parameters/method": "GET",
+                  "parameters/uri": "@{if(and(equals(length(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), ''))), 36), equals(length(split(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), '-')), 5)), concat('_api/web/lists(guid''', trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), ''')'), concat('_api/web/lists/GetByTitle(''', encodeUriComponent(replace(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), '''', '''''')), ''')'))}/items(@{triggerOutputs()?['body/ID']})?$select=Id,FlowError",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 4,
+                  "interval": "PT10S",
+                  "minimumInterval": "PT5S",
+                  "maximumInterval": "PT1H"
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "2c41a461-481c-56a1-8798-a2e053111f4b"
+              }
+            },
+            "Compose_Core_Failure_Body": {
+              "type": "Compose",
+              "inputs": {
+                "FlowProcessingStatus": "Failed",
+                "FlowError": "@{substring(concat(utcNow('yyyy-MM-dd HH:mm:ss'), ' UTC | FAILED | The core processing flow (CDP - Process Request Core) failed or is turned off (run ', workflow()?['run']?['name'], '). CDP - Retry Failed Processing will retry automatically.', decodeUriComponent('%0A'), coalesce(body('Http_Get_Failed_Item')?['FlowError'], '')), 0, min(10000, length(concat(utcNow('yyyy-MM-dd HH:mm:ss'), ' UTC | FAILED | The core processing flow (CDP - Process Request Core) failed or is turned off (run ', workflow()?['run']?['name'], '). CDP - Retry Failed Processing will retry automatically.', decodeUriComponent('%0A'), coalesce(body('Http_Get_Failed_Item')?['FlowError'], '')))))}"
+              },
+              "runAfter": {
+                "Http_Get_Failed_Item": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "bd9a3ec8-4d2c-5736-8d17-5aa5b4fe8e5f"
+              }
+            },
+            "Http_Mark_Core_Failure": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+                  "parameters/method": "POST",
+                  "parameters/uri": "@{if(and(equals(length(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), ''))), 36), equals(length(split(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), '-')), 5)), concat('_api/web/lists(guid''', trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), ''')'), concat('_api/web/lists/GetByTitle(''', encodeUriComponent(replace(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), '''', '''''')), ''')'))}/items(@{triggerOutputs()?['body/ID']})",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata",
+                    "IF-MATCH": "*",
+                    "X-HTTP-Method": "MERGE"
+                  },
+                  "parameters/body": "@string(outputs('Compose_Core_Failure_Body'))"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 4,
+                  "interval": "PT10S",
+                  "minimumInterval": "PT5S",
+                  "maximumInterval": "PT1H"
+                }
+              },
+              "runAfter": {
+                "Compose_Core_Failure_Body": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "3a0ac80d-3498-5f97-871b-087f0d72d32f"
+              }
+            },
+            "Terminate_Core_Failure": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "CoreFlowFailed",
+                  "message": "The core processing flow did not complete. The item was marked Failed for automatic retry."
+                }
+              },
+              "runAfter": {
+                "Http_Mark_Core_Failure": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "fce85f02-e984-5873-bc07-6cb2abb3e04e"
+              }
+            }
+          },
+          "runAfter": {
+            "Run_Core_Processing": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2ede3ff4-8070-5241-b1b3-0ce6941cbc89"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

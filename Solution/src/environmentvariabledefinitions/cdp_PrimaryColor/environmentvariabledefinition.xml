@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="cdp_PrimaryColor">
+  <defaultvalue>#155EEF</defaultvalue>
+  <description default="Primary brand colour (#RRGGBB). The app picks black or white text on it automatically for contrast.">
+    <label description="Primary brand colour (#RRGGBB). The app picks black or white text on it automatically for contrast." languagecode="1033" />
+  </description>
+  <displayname default="CDP Primary Color">
+    <label description="CDP Primary Color" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

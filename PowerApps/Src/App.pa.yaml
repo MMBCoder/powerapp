@@ -1,0 +1,170 @@
+# CDP Project Intake - canvas app source (Power Apps YAML, schema v3.0).
+# Paste/apply instructions: PowerApps/Build-In-Studio.md. Validated by tools/validate_app.py
+# (schema, control property catalog, references) and tools/Test-PowerFxFormulas.ps1 (Power Fx parser).
+App:
+  Properties:
+    Formulas: |-
+      =// ===== Static design tokens (runtime branding lives in gblBrand / gblTheme) =====
+      nfFont = Font.'Segoe UI';
+      nfColorPage = ColorValue("#F8FAFC");
+      nfColorCard = ColorValue("#FFFFFF");
+      nfColorBorder = ColorValue("#E4E7EC");
+      nfColorInputBorder = ColorValue("#D0D5DD");
+      nfColorText = ColorValue("#101828");
+      nfColorTextSecondary = ColorValue("#475467");
+      nfColorTextMuted = ColorValue("#667085");
+      nfColorSurfaceSubtle = ColorValue("#F9FAFB");
+      nfColorError = ColorValue("#B42318");
+      nfColorErrorSurface = ColorValue("#FEF3F2");
+      nfColorSuccess = ColorValue("#067647");
+      nfColorSuccessSurface = ColorValue("#ECFDF3");
+      nfColorWarning = ColorValue("#B54708");
+      nfColorWarningSurface = ColorValue("#FFFAEB");
+      nfRadius = 8;
+      nfContentMaxWidth = 1040;
+      nfFormMaxWidth = 880;
+
+      // ===== Validation rules - change here only =====
+      nfProjectNameMaxLength = 120;
+      nfDescriptionMinLength = 50;
+      nfDescriptionMaxLength = 5000;
+      nfMaxAttachments = 10;
+      nfMaxAttachmentSizeMB = 10;
+      nfBlockPastGoLiveDates = false;
+      nfGoLiveFarFutureYears = 5;
+
+      // ===== Ticket polling on the confirmation screen =====
+      nfTicketPollSeconds = 10;
+      nfTicketPollMaxAttempts = 36;
+
+      // ===== Branding defaults (replaced at start-up from environment variables) =====
+      nfDefaultBrand = {
+          BrandName: "CDP",
+          HeaderTitle: "CDP Project Intake",
+          Subtitle: "Submit your project request to the CDP team.",
+          PrimaryHex: "#155EEF",
+          SecondaryHex: "#101828",
+          SupportEmail: "",
+          LogoUrl: "builtin"
+      };
+
+      // ===== Status presentation (badge colours meet WCAG AA contrast) =====
+      nfStatusStyles = Table(
+          {Status: "Submitted", Fill: ColorValue("#EFF4FF"), Color: ColorValue("#1849A9"), Step: 1},
+          {Status: "Under Review", Fill: ColorValue("#FFFAEB"), Color: ColorValue("#B54708"), Step: 2},
+          {Status: "In Progress", Fill: ColorValue("#F4F3FF"), Color: ColorValue("#5925DC"), Step: 3},
+          {Status: "Completed", Fill: ColorValue("#ECFDF3"), Color: ColorValue("#067647"), Step: 4},
+          {Status: "Rejected", Fill: ColorValue("#FEF3F2"), Color: ColorValue("#B42318"), Step: 4}
+      );
+      nfStatusFilterChoices = ["All statuses", "Submitted", "Under Review", "In Progress", "Completed", "Rejected"];
+
+      // ===== Home screen content =====
+      nfHowItWorks = Table(
+          {Step: 1, Title: "Describe your project", Detail: "Objective, business problem, deliverables, scope and expected outcome."},
+          {Step: 2, Title: "Get your ticket", Detail: "A unique CDP ticket number is issued and emailed to you."},
+          {Step: 3, Title: "CDP review", Detail: "The CDP team reviews your request and supporting documents."},
+          {Step: 4, Title: "Track progress", Detail: "Follow the status at any time in My Submitted Requests."}
+      );
+    OnStart: |-
+      =// 1. Identity - for display only. SharePoint stamps Created By on the server; the backend
+      //    uses that, so nothing typed or shown here can impersonate another employee.
+      Set(
+          gblUser,
+          {
+              FullName: User().FullName,
+              Email: Lower(User().Email),
+              Image: User().Image,
+              Initials: Upper(Left(Trim(User().FullName), 1) & If(CountRows(Split(Trim(User().FullName), " ")) > 1, Left(Last(Split(Trim(User().FullName), " ")).Value, 1), ""))
+          }
+      );
+      // 2. Branding defaults first, so every screen renders branded immediately.
+      Set(gblBrand, nfDefaultBrand);
+      // 3. Tenant branding from environment variables via the "CDP Get App Configuration" flow
+      //    (standard licensing - no Dataverse connector). Any failure keeps the defaults.
+      IfError(
+          With(
+              {cfg: CDPGetAppConfiguration.Run()},
+              Set(
+                  gblBrand,
+                  {
+                      BrandName: Coalesce(Trim(cfg.brandname), nfDefaultBrand.BrandName),
+                      HeaderTitle: Coalesce(Trim(cfg.headertitle), nfDefaultBrand.HeaderTitle),
+                      Subtitle: nfDefaultBrand.Subtitle,
+                      PrimaryHex: If(IsMatch(Trim(cfg.primarycolor), "#[0-9A-Fa-f]{6}"), Trim(cfg.primarycolor), nfDefaultBrand.PrimaryHex),
+                      SecondaryHex: If(IsMatch(Trim(cfg.secondarycolor), "#[0-9A-Fa-f]{6}"), Trim(cfg.secondarycolor), nfDefaultBrand.SecondaryHex),
+                      SupportEmail: Trim(cfg.supportemail),
+                      LogoUrl: If(StartsWith(Trim(cfg.logourl), "https://"), Trim(cfg.logourl), "builtin")
+                  }
+              )
+          ),
+          Trace("CDP Get App Configuration failed; default branding in use.", TraceSeverity.Warning, {Message: FirstError.Message})
+      );
+      // 4. Derived theme. Text on brand colours is black or white by WCAG relative luminance, so any
+      //    tenant colour stays readable.
+      Set(
+          gblTheme,
+          With(
+              {ph: Upper(Mid(gblBrand.PrimaryHex, 2, 6)), sh: Upper(Mid(gblBrand.SecondaryHex, 2, 6)), hx: "0123456789ABCDEF"},
+              With(
+                  {
+                      pr: ((Find(Mid(ph, 1, 1), hx) - 1) * 16 + Find(Mid(ph, 2, 1), hx) - 1) / 255,
+                      pg: ((Find(Mid(ph, 3, 1), hx) - 1) * 16 + Find(Mid(ph, 4, 1), hx) - 1) / 255,
+                      pb: ((Find(Mid(ph, 5, 1), hx) - 1) * 16 + Find(Mid(ph, 6, 1), hx) - 1) / 255,
+                      sr: ((Find(Mid(sh, 1, 1), hx) - 1) * 16 + Find(Mid(sh, 2, 1), hx) - 1) / 255,
+                      sg: ((Find(Mid(sh, 3, 1), hx) - 1) * 16 + Find(Mid(sh, 4, 1), hx) - 1) / 255,
+                      sb: ((Find(Mid(sh, 5, 1), hx) - 1) * 16 + Find(Mid(sh, 6, 1), hx) - 1) / 255
+                  },
+                  With(
+                      {
+                          pl: 0.2126 * If(pr <= 0.03928, pr / 12.92, Power((pr + 0.055) / 1.055, 2.4)) + 0.7152 * If(pg <= 0.03928, pg / 12.92, Power((pg + 0.055) / 1.055, 2.4)) + 0.0722 * If(pb <= 0.03928, pb / 12.92, Power((pb + 0.055) / 1.055, 2.4)),
+                          sl: 0.2126 * If(sr <= 0.03928, sr / 12.92, Power((sr + 0.055) / 1.055, 2.4)) + 0.7152 * If(sg <= 0.03928, sg / 12.92, Power((sg + 0.055) / 1.055, 2.4)) + 0.0722 * If(sb <= 0.03928, sb / 12.92, Power((sb + 0.055) / 1.055, 2.4)),
+                          brandText: Substitute(Substitute(Substitute(Left(gblBrand.BrandName, 3), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                      },
+                      {
+                          Primary: ColorValue(gblBrand.PrimaryHex),
+                          PrimaryHover: ColorFade(ColorValue(gblBrand.PrimaryHex), -15%),
+                          PrimaryPressed: ColorFade(ColorValue(gblBrand.PrimaryHex), -30%),
+                          PrimarySoft: ColorFade(ColorValue(gblBrand.PrimaryHex), 90%),
+                          OnPrimary: If(pl > 0.179, nfColorText, Color.White),
+                          Secondary: ColorValue(gblBrand.SecondaryHex),
+                          OnSecondary: If(sl > 0.179, nfColorText, Color.White),
+                          OnSecondaryMuted: If(sl > 0.179, nfColorTextSecondary, RGBA(255, 255, 255, 0.78)),
+                          SpinnerImage: "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'><circle cx='25' cy='25' r='20' fill='none' stroke='#E4E7EC' stroke-width='5'/><circle cx='25' cy='25' r='20' fill='none' stroke='" & gblBrand.PrimaryHex & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='90 150'><animateTransform attributeName='transform' type='rotate' from='0 25 25' to='360 25 25' dur='0.9s' repeatCount='indefinite'/></circle></svg>"),
+                          LogoImage: If(
+                              gblBrand.LogoUrl = "builtin",
+                              "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><rect width='96' height='96' rx='22' fill='" & gblBrand.PrimaryHex & "'/><text x='48' y='59' font-family='Segoe UI, Arial, sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='" & If(pl > 0.179, "#101828", "#FFFFFF") & "'>" & brandText & "</text></svg>"),
+                              gblBrand.LogoUrl
+                          )
+                      }
+                  )
+              )
+          )
+      );
+      // 5. Access check - an employee without list access gets a clear message, not raw errors.
+      Set(gblAccessError, false);
+      IfError(CountRows(FirstN(CDP_Project_Intake, 1)), Set(gblAccessError, true));
+      // 6. Navigation state (typed initial values).
+      Set(gblLastSubmission, {Id: 0, Title: ""});
+      Set(gblSelectedRequestId, 0)
+    OnError: |-
+      =// Requesters see a friendly message; technical details go to Monitor / Application Insights.
+      Trace(
+          "CDP Project Intake error",
+          TraceSeverity.Error,
+          {Message: FirstError.Message, Kind: FirstError.Kind, Source: FirstError.Source, Observed: FirstError.Observed}
+      );
+      Notify(
+          Switch(
+              FirstError.Kind,
+              ErrorKind.Network, "We can't reach the service right now. Check your connection and try again.",
+              ErrorKind.ReadPermission, "You don't have access to this information. Contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & " if you think this is wrong.",
+              ErrorKind.CreatePermission, "You don't have permission to submit requests. Contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & ".",
+              "Something went wrong. Please try again. If it continues, contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & "."
+          ),
+          NotificationType.Error
+      )
+    StartScreen: =scrHome
+    MinScreenHeight: =560
+    MinScreenWidth: =320
+    SizeBreakpoints: =[600, 900, 1200]
+    BackEnabled: =true

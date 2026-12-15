@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="cdp_SupportEmail">
+  <description default="Support contact shown to employees in the app and in confirmation emails.">
+    <label description="Support contact shown to employees in the app and in confirmation emails." languagecode="1033" />
+  </description>
+  <displayname default="CDP Support Email">
+    <label description="CDP Support Email" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,18 @@
+<environmentvariabledefinition schemaname="cdp_SharePointListName">
+  <apiid>/providers/microsoft.powerapps/apis/shared_sharepointonline</apiid>
+  <description default="The intake list. Accepts the list ID (GUID, what the import wizard's picker stores) or the list title CDP_Project_Intake. Flows detect which one was supplied.">
+    <label description="The intake list. Accepts the list ID (GUID, what the import wizard's picker stores) or the list title CDP_Project_Intake. Flows detect which one was supplied." languagecode="1033" />
+  </description>
+  <displayname default="CDP SharePoint List Name">
+    <label description="CDP SharePoint List Name" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <parameterkey>table</parameterkey>
+  <parentdefinitionid>
+    <schemaname>cdp_SharePointSiteUrl</schemaname>
+  </parentdefinitionid>
+  <secretstore>0</secretstore>
+  <type>100000004</type>
+</environmentvariabledefinition>

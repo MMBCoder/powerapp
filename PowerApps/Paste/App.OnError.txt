@@ -1,0 +1,16 @@
+// Requesters see a friendly message; technical details go to Monitor / Application Insights.
+Trace(
+    "CDP Project Intake error",
+    TraceSeverity.Error,
+    {Message: FirstError.Message, Kind: FirstError.Kind, Source: FirstError.Source, Observed: FirstError.Observed}
+);
+Notify(
+    Switch(
+        FirstError.Kind,
+        ErrorKind.Network, "We can't reach the service right now. Check your connection and try again.",
+        ErrorKind.ReadPermission, "You don't have access to this information. Contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & " if you think this is wrong.",
+        ErrorKind.CreatePermission, "You don't have permission to submit requests. Contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & ".",
+        "Something went wrong. Please try again. If it continues, contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & "."
+    ),
+    NotificationType.Error
+)

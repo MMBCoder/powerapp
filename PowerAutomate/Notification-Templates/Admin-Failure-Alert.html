@@ -1,0 +1,43 @@
+<!--
+  Administrator alert - sent by "CDP - Process Request Core" to the CDP Admin Alert Email when a
+  stage fails. Contains diagnostics; never sent to requesters.
+  Placeholders {{...}} are replaced with flow expressions by tools/build_solution.py.
+-->
+<div style="margin:0;padding:0;background:#F2F4F7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F2F4F7;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:8px;font-family:'Segoe UI',Arial,sans-serif;color:#101828;">
+  <tr>
+    <td style="background:#B42318;border-radius:8px 8px 0 0;padding:18px 28px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#FFFFFF;">{{HeaderTitle}} - processing alert</td>
+  </tr>
+  <tr>
+    <td style="padding:24px 28px 8px 28px;">
+      <h1 style="margin:0 0 8px 0;font-size:20px;line-height:28px;font-weight:600;">{{Stage}} failed for request {{ItemId}}</h1>
+      <p style="margin:0 0 16px 0;font-size:14px;line-height:22px;color:#344054;">{{Guidance}}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:14px;line-height:21px;">
+        <tr><td style="width:170px;padding:8px 0;border-bottom:1px solid #EAECF0;color:#475467;">SharePoint item ID</td><td style="padding:8px 0;border-bottom:1px solid #EAECF0;">{{ItemId}}</td></tr>
+        <tr><td style="padding:8px 0;border-bottom:1px solid #EAECF0;color:#475467;">Ticket number</td><td style="padding:8px 0;border-bottom:1px solid #EAECF0;">{{TicketNumber}}</td></tr>
+        <tr><td style="padding:8px 0;border-bottom:1px solid #EAECF0;color:#475467;">Processing attempts</td><td style="padding:8px 0;border-bottom:1px solid #EAECF0;">{{Attempts}}</td></tr>
+        <tr><td style="padding:8px 0;border-bottom:1px solid #EAECF0;color:#475467;">Flow run</td><td style="padding:8px 0;border-bottom:1px solid #EAECF0;font-family:Consolas,'Courier New',monospace;font-size:12px;">{{RunId}}</td></tr>
+        <tr><td style="padding:8px 0;border-bottom:1px solid #EAECF0;color:#475467;">Occurred (UTC)</td><td style="padding:8px 0;border-bottom:1px solid #EAECF0;">{{OccurredAt}}</td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:16px 28px 8px 28px;">
+      <p style="margin:0 0 8px 0;font-size:13px;font-weight:600;color:#475467;text-transform:uppercase;letter-spacing:0.06em;">Diagnostic</p>
+      <div style="background:#FEF3F2;border:1px solid #FECDCA;border-radius:6px;padding:12px 14px;font-size:13px;line-height:20px;color:#7A271A;font-family:Consolas,'Courier New',monospace;">{{ErrorMessage}}</div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:20px 28px 28px 28px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="background:#101828;border-radius:6px;"><a href="{{ItemUrl}}" style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">Open the item</a></td>
+      </tr></table>
+      <p style="margin:16px 0 0 0;font-size:12px;line-height:18px;color:#667085;">The request itself is preserved. CDP - Retry Failed Processing retries automatically every 30 minutes (up to 5 attempts). To retry one item now, run CDP - Process Request Core manually with this item ID. See Documentation/Troubleshooting.md.</p>
+    </td>
+  </tr>
+</table>
+</td></tr>
+</table>
+</div>

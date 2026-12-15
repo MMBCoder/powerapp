@@ -1,0 +1,61 @@
+// ===== Static design tokens (runtime branding lives in gblBrand / gblTheme) =====
+nfFont = Font.'Segoe UI';
+nfColorPage = ColorValue("#F8FAFC");
+nfColorCard = ColorValue("#FFFFFF");
+nfColorBorder = ColorValue("#E4E7EC");
+nfColorInputBorder = ColorValue("#D0D5DD");
+nfColorText = ColorValue("#101828");
+nfColorTextSecondary = ColorValue("#475467");
+nfColorTextMuted = ColorValue("#667085");
+nfColorSurfaceSubtle = ColorValue("#F9FAFB");
+nfColorError = ColorValue("#B42318");
+nfColorErrorSurface = ColorValue("#FEF3F2");
+nfColorSuccess = ColorValue("#067647");
+nfColorSuccessSurface = ColorValue("#ECFDF3");
+nfColorWarning = ColorValue("#B54708");
+nfColorWarningSurface = ColorValue("#FFFAEB");
+nfRadius = 8;
+nfContentMaxWidth = 1040;
+nfFormMaxWidth = 880;
+
+// ===== Validation rules - change here only =====
+nfProjectNameMaxLength = 120;
+nfDescriptionMinLength = 50;
+nfDescriptionMaxLength = 5000;
+nfMaxAttachments = 10;
+nfMaxAttachmentSizeMB = 10;
+nfBlockPastGoLiveDates = false;
+nfGoLiveFarFutureYears = 5;
+
+// ===== Ticket polling on the confirmation screen =====
+nfTicketPollSeconds = 10;
+nfTicketPollMaxAttempts = 36;
+
+// ===== Branding defaults (replaced at start-up from environment variables) =====
+nfDefaultBrand = {
+    BrandName: "CDP",
+    HeaderTitle: "CDP Project Intake",
+    Subtitle: "Submit your project request to the CDP team.",
+    PrimaryHex: "#155EEF",
+    SecondaryHex: "#101828",
+    SupportEmail: "",
+    LogoUrl: "builtin"
+};
+
+// ===== Status presentation (badge colours meet WCAG AA contrast) =====
+nfStatusStyles = Table(
+    {Status: "Submitted", Fill: ColorValue("#EFF4FF"), Color: ColorValue("#1849A9"), Step: 1},
+    {Status: "Under Review", Fill: ColorValue("#FFFAEB"), Color: ColorValue("#B54708"), Step: 2},
+    {Status: "In Progress", Fill: ColorValue("#F4F3FF"), Color: ColorValue("#5925DC"), Step: 3},
+    {Status: "Completed", Fill: ColorValue("#ECFDF3"), Color: ColorValue("#067647"), Step: 4},
+    {Status: "Rejected", Fill: ColorValue("#FEF3F2"), Color: ColorValue("#B42318"), Step: 4}
+);
+nfStatusFilterChoices = ["All statuses", "Submitted", "Under Review", "In Progress", "Completed", "Rejected"];
+
+// ===== Home screen content =====
+nfHowItWorks = Table(
+    {Step: 1, Title: "Describe your project", Detail: "Objective, business problem, deliverables, scope and expected outcome."},
+    {Step: 2, Title: "Get your ticket", Detail: "A unique CDP ticket number is issued and emailed to you."},
+    {Step: 3, Title: "CDP review", Detail: "The CDP team reviews your request and supporting documents."},
+    {Step: 4, Title: "Track progress", Detail: "Follow the status at any time in My Submitted Requests."}
+);

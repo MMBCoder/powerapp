@@ -1,0 +1,118 @@
+{
+    "description":  "Shared ticket-number test vectors. Expected values computed with .NET TimeZoneInfo (Windows time zone IDs), the engine behind Power Automate convertTimeZone(). Used by Tests/Unit/TicketNumber.Tests.ps1 (PowerShell reference implementation) and tools/validate_flows.py (evaluates the actual flow expressions).",
+    "format":  "CDP-\u003cyyMMddHHmmss in business time zone\u003e-\u003cSharePoint item ID, minimum 6 digits\u003e",
+    "vectors":  [
+                    {
+                        "name":  "spec-example-ist",
+                        "description":  "Specification example: 11:54:30 IST, item 125",
+                        "createdUtc":  "2026-12-13T06:24:30Z",
+                        "itemId":  125,
+                        "timeZone":  "India Standard Time",
+                        "expected":  "CDP-261213115430-000125"
+                    },
+                    {
+                        "name":  "same-second-next-item",
+                        "description":  "Created in the same second as the example: only the ID differs",
+                        "createdUtc":  "2026-12-13T06:24:30Z",
+                        "itemId":  126,
+                        "timeZone":  "India Standard Time",
+                        "expected":  "CDP-261213115430-000126"
+                    },
+                    {
+                        "name":  "first-item",
+                        "description":  "Minimum-width padding",
+                        "createdUtc":  "2026-01-01T00:00:00Z",
+                        "itemId":  1,
+                        "timeZone":  "India Standard Time",
+                        "expected":  "CDP-260101053000-000001"
+                    },
+                    {
+                        "name":  "six-digit-id",
+                        "description":  "Largest 6-digit ID",
+                        "createdUtc":  "2026-01-01T00:00:00Z",
+                        "itemId":  999999,
+                        "timeZone":  "India Standard Time",
+                        "expected":  "CDP-260101053000-999999"
+                    },
+                    {
+                        "name":  "seven-digit-id",
+                        "description":  "IDs above 999999 are never truncated",
+                        "createdUtc":  "2026-01-01T00:00:00Z",
+                        "itemId":  1000000,
+                        "timeZone":  "India Standard Time",
+                        "expected":  "CDP-260101053000-1000000"
+                    },
+                    {
+                        "name":  "year-rollover-from-tz",
+                        "description":  "UTC 31 Dec is already 1 Jan 2027 in IST",
+                        "createdUtc":  "2026-12-31T20:00:00Z",
+                        "itemId":  4321,
+                        "timeZone":  "India Standard Time",
+                        "expected":  "CDP-270101013000-004321"
+                    },
+                    {
+                        "name":  "eastern-summer-dst",
+                        "description":  "EDT, UTC-4",
+                        "createdUtc":  "2026-07-01T12:00:00Z",
+                        "itemId":  7,
+                        "timeZone":  "Eastern Standard Time",
+                        "expected":  "CDP-260701080000-000007"
+                    },
+                    {
+                        "name":  "eastern-winter",
+                        "description":  "EST, UTC-5",
+                        "createdUtc":  "2026-12-01T12:00:00Z",
+                        "itemId":  7,
+                        "timeZone":  "Eastern Standard Time",
+                        "expected":  "CDP-261201070000-000007"
+                    },
+                    {
+                        "name":  "eastern-spring-forward",
+                        "description":  "30 minutes after the 2026 US DST change",
+                        "createdUtc":  "2026-03-08T07:30:00Z",
+                        "itemId":  300,
+                        "timeZone":  "Eastern Standard Time",
+                        "expected":  "CDP-260308033000-000300"
+                    },
+                    {
+                        "name":  "uk-summer-bst",
+                        "description":  "BST, UTC+1",
+                        "createdUtc":  "2026-06-15T09:15:42Z",
+                        "itemId":  42,
+                        "timeZone":  "GMT Standard Time",
+                        "expected":  "CDP-260615101542-000042"
+                    },
+                    {
+                        "name":  "uk-winter-gmt",
+                        "description":  "GMT, UTC+0",
+                        "createdUtc":  "2026-01-15T09:15:42Z",
+                        "itemId":  42,
+                        "timeZone":  "GMT Standard Time",
+                        "expected":  "CDP-260115091542-000042"
+                    },
+                    {
+                        "name":  "sydney-summer-dst",
+                        "description":  "AEDT, UTC+11 (southern-hemisphere DST)",
+                        "createdUtc":  "2026-01-10T23:59:59Z",
+                        "itemId":  100,
+                        "timeZone":  "AUS Eastern Standard Time",
+                        "expected":  "CDP-260111105959-000100"
+                    },
+                    {
+                        "name":  "utc",
+                        "description":  "UTC business time zone",
+                        "createdUtc":  "2026-03-08T07:00:00Z",
+                        "itemId":  200,
+                        "timeZone":  "UTC",
+                        "expected":  "CDP-260308070000-000200"
+                    },
+                    {
+                        "name":  "nepal-quarter-hour",
+                        "description":  "UTC+5:45 offset",
+                        "createdUtc":  "2026-05-05T05:05:05Z",
+                        "itemId":  555,
+                        "timeZone":  "Nepal Standard Time",
+                        "expected":  "CDP-260505105005-000555"
+                    }
+                ]
+}

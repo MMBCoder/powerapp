@@ -1,0 +1,80 @@
+// 1. Identity - for display only. SharePoint stamps Created By on the server; the backend
+//    uses that, so nothing typed or shown here can impersonate another employee.
+Set(
+    gblUser,
+    {
+        FullName: User().FullName,
+        Email: Lower(User().Email),
+        Image: User().Image,
+        Initials: Upper(Left(Trim(User().FullName), 1) & If(CountRows(Split(Trim(User().FullName), " ")) > 1, Left(Last(Split(Trim(User().FullName), " ")).Value, 1), ""))
+    }
+);
+// 2. Branding defaults first, so every screen renders branded immediately.
+Set(gblBrand, nfDefaultBrand);
+// 3. Tenant branding from environment variables via the "CDP Get App Configuration" flow
+//    (standard licensing - no Dataverse connector). Any failure keeps the defaults.
+IfError(
+    With(
+        {cfg: CDPGetAppConfiguration.Run()},
+        Set(
+            gblBrand,
+            {
+                BrandName: Coalesce(Trim(cfg.brandname), nfDefaultBrand.BrandName),
+                HeaderTitle: Coalesce(Trim(cfg.headertitle), nfDefaultBrand.HeaderTitle),
+                Subtitle: nfDefaultBrand.Subtitle,
+                PrimaryHex: If(IsMatch(Trim(cfg.primarycolor), "#[0-9A-Fa-f]{6}"), Trim(cfg.primarycolor), nfDefaultBrand.PrimaryHex),
+                SecondaryHex: If(IsMatch(Trim(cfg.secondarycolor), "#[0-9A-Fa-f]{6}"), Trim(cfg.secondarycolor), nfDefaultBrand.SecondaryHex),
+                SupportEmail: Trim(cfg.supportemail),
+                LogoUrl: If(StartsWith(Trim(cfg.logourl), "https://"), Trim(cfg.logourl), "builtin")
+            }
+        )
+    ),
+    Trace("CDP Get App Configuration failed; default branding in use.", TraceSeverity.Warning, {Message: FirstError.Message})
+);
+// 4. Derived theme. Text on brand colours is black or white by WCAG relative luminance, so any
+//    tenant colour stays readable.
+Set(
+    gblTheme,
+    With(
+        {ph: Upper(Mid(gblBrand.PrimaryHex, 2, 6)), sh: Upper(Mid(gblBrand.SecondaryHex, 2, 6)), hx: "0123456789ABCDEF"},
+        With(
+            {
+                pr: ((Find(Mid(ph, 1, 1), hx) - 1) * 16 + Find(Mid(ph, 2, 1), hx) - 1) / 255,
+                pg: ((Find(Mid(ph, 3, 1), hx) - 1) * 16 + Find(Mid(ph, 4, 1), hx) - 1) / 255,
+                pb: ((Find(Mid(ph, 5, 1), hx) - 1) * 16 + Find(Mid(ph, 6, 1), hx) - 1) / 255,
+                sr: ((Find(Mid(sh, 1, 1), hx) - 1) * 16 + Find(Mid(sh, 2, 1), hx) - 1) / 255,
+                sg: ((Find(Mid(sh, 3, 1), hx) - 1) * 16 + Find(Mid(sh, 4, 1), hx) - 1) / 255,
+                sb: ((Find(Mid(sh, 5, 1), hx) - 1) * 16 + Find(Mid(sh, 6, 1), hx) - 1) / 255
+            },
+            With(
+                {
+                    pl: 0.2126 * If(pr <= 0.03928, pr / 12.92, Power((pr + 0.055) / 1.055, 2.4)) + 0.7152 * If(pg <= 0.03928, pg / 12.92, Power((pg + 0.055) / 1.055, 2.4)) + 0.0722 * If(pb <= 0.03928, pb / 12.92, Power((pb + 0.055) / 1.055, 2.4)),
+                    sl: 0.2126 * If(sr <= 0.03928, sr / 12.92, Power((sr + 0.055) / 1.055, 2.4)) + 0.7152 * If(sg <= 0.03928, sg / 12.92, Power((sg + 0.055) / 1.055, 2.4)) + 0.0722 * If(sb <= 0.03928, sb / 12.92, Power((sb + 0.055) / 1.055, 2.4)),
+                    brandText: Substitute(Substitute(Substitute(Left(gblBrand.BrandName, 3), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                },
+                {
+                    Primary: ColorValue(gblBrand.PrimaryHex),
+                    PrimaryHover: ColorFade(ColorValue(gblBrand.PrimaryHex), -15%),
+                    PrimaryPressed: ColorFade(ColorValue(gblBrand.PrimaryHex), -30%),
+                    PrimarySoft: ColorFade(ColorValue(gblBrand.PrimaryHex), 90%),
+                    OnPrimary: If(pl > 0.179, nfColorText, Color.White),
+                    Secondary: ColorValue(gblBrand.SecondaryHex),
+                    OnSecondary: If(sl > 0.179, nfColorText, Color.White),
+                    OnSecondaryMuted: If(sl > 0.179, nfColorTextSecondary, RGBA(255, 255, 255, 0.78)),
+                    SpinnerImage: "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'><circle cx='25' cy='25' r='20' fill='none' stroke='#E4E7EC' stroke-width='5'/><circle cx='25' cy='25' r='20' fill='none' stroke='" & gblBrand.PrimaryHex & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='90 150'><animateTransform attributeName='transform' type='rotate' from='0 25 25' to='360 25 25' dur='0.9s' repeatCount='indefinite'/></circle></svg>"),
+                    LogoImage: If(
+                        gblBrand.LogoUrl = "builtin",
+                        "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><rect width='96' height='96' rx='22' fill='" & gblBrand.PrimaryHex & "'/><text x='48' y='59' font-family='Segoe UI, Arial, sans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='" & If(pl > 0.179, "#101828", "#FFFFFF") & "'>" & brandText & "</text></svg>"),
+                        gblBrand.LogoUrl
+                    )
+                }
+            )
+        )
+    )
+);
+// 5. Access check - an employee without list access gets a clear message, not raw errors.
+Set(gblAccessError, false);
+IfError(CountRows(FirstN(CDP_Project_Intake, 1)), Set(gblAccessError, true));
+// 6. Navigation state (typed initial values).
+Set(gblLastSubmission, {Id: 0, Title: ""});
+Set(gblSelectedRequestId, 0)

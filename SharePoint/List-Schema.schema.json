@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cdp.local/schemas/cdp-intake-list-schema.json",
+  "title": "CDP Project Intake list schema",
+  "type": "object",
+  "required": ["schemaVersion", "list", "fields", "views", "permissions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "description": { "type": "string" },
+    "list": {
+      "type": "object",
+      "required": ["title", "url", "template", "enableAttachments", "itemLevelSecurity"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^Lists/[A-Za-z0-9_\\-]+$" },
+        "template": { "enum": ["GenericList"] },
+        "description": { "type": "string" },
+        "enableAttachments": { "type": "boolean" },
+        "enableVersioning": { "type": "boolean" },
+        "majorVersionLimit": { "type": "integer", "minimum": 1, "maximum": 50000 },
+        "enableFolderCreation": { "type": "boolean" },
+        "itemLevelSecurity": {
+          "type": "object",
+          "required": ["readSecurity", "writeSecurity"],
+          "additionalProperties": false,
+          "properties": {
+            "readSecurity": { "enum": ["AllUsersReadAccess", "AllUsersReadAccessOnItemsTheyCreate"] },
+            "writeSecurity": { "enum": ["WriteAllItems", "WriteOnlyMyItems", "WriteNoItems"] }
+          }
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["internalName", "displayName", "type", "required"],
+        "additionalProperties": false,
+        "properties": {
+          "internalName": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$" },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "type": { "enum": ["Text", "Note", "User", "DateTime", "Choice", "Number", "Boolean"] },
+          "builtIn": { "type": "boolean" },
+          "required": { "type": "boolean" },
+          "maxLength": { "type": "integer", "minimum": 1, "maximum": 255 },
+          "numberOfLines": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "richText": { "type": "boolean" },
+          "userSelectionMode": { "enum": ["PeopleOnly", "PeopleAndGroups"] },
+          "dateFormat": { "enum": ["DateOnly", "DateTime"] },
+          "indexed": { "type": "boolean" },
+          "enforceUniqueValues": { "type": "boolean" },
+          "format": { "enum": ["Dropdown", "RadioButtons"] },
+          "choices": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
+          "defaultValue": { "type": "string" },
+          "minimumValue": { "type": "number" },
+          "decimals": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "showInNewForm": { "type": "boolean" },
+          "showInEditForm": { "type": "boolean" },
+          "description": { "type": "string" },
+          "owner": { "type": "string" }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "Choice" } } }, "then": { "required": ["choices"] } },
+          { "if": { "properties": { "type": { "const": "DateTime" } } }, "then": { "required": ["dateFormat"] } },
+          { "if": { "required": ["enforceUniqueValues"], "properties": { "enforceUniqueValues": { "const": true } } }, "then": { "required": ["indexed"], "properties": { "indexed": { "const": true } } } }
+        ]
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "fields", "query"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "setAsDefault": { "type": "boolean" },
+          "fields": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "query": { "type": "string" },
+          "rowLimit": { "type": "integer", "minimum": 1, "maximum": 5000 },
+          "paged": { "type": "boolean" }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "required": ["roleDefinitions", "groups", "itemLockdown"],
+      "additionalProperties": false,
+      "properties": {
+        "breakListInheritance": { "type": "boolean" },
+        "copyRoleAssignmentsWhenBreaking": { "type": "boolean" },
+        "roleDefinitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "cloneRoleType", "include", "exclude"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "cloneRoleType": { "enum": ["Reader", "Contributor", "Editor", "WebDesigner"] },
+              "include": { "type": "array", "items": { "type": "string" } },
+              "exclude": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "defaultTitle", "role"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "enum": ["requesters", "reviewers", "automation"] },
+              "defaultTitle": { "type": "string" },
+              "description": { "type": "string" },
+              "role": { "type": "string" }
+            }
+          }
+        },
+        "revokeAssociatedMemberGroup": { "type": "boolean" },
+        "revokeAssociatedVisitorGroup": { "type": "boolean" },
+        "itemLockdown": {
+          "type": "object",
+          "required": ["requesterRoleDefinitionId", "submitterRoleName"],
+          "additionalProperties": false,
+          "properties": {
+            "requesterRoleDefinitionId": { "type": "integer" },
+            "requesterRoleDefinitionType": { "type": "string" },
+            "submitterRoleName": { "type": "string" }
+          }
+        },
+        "uniqueScopeWarningThreshold": { "type": "integer" },
+        "uniqueScopeFailureThreshold": { "type": "integer" }
+      }
+    }
+  }
+}

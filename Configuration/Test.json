@@ -1,0 +1,44 @@
+{
+  "$schema": "./configuration.schema.json",
+  "environment": "Test",
+  "description": "Example independent test tenant (Tenant B). Deliberately uses a different site, mailbox, time zone and branding from Development to prove the solution carries no tenant-specific values.",
+  "tenant": {
+    "name": "Tenant B - Fabrikam (test)",
+    "tenantDomain": "fabrikam.onmicrosoft.com",
+    "pnpClientId": "<<PNP-ENTRA-APP-CLIENT-ID>>"
+  },
+  "sharePoint": {
+    "siteUrl": "https://fabrikam.sharepoint.com/sites/DataPlatformIntake",
+    "listTitle": "CDP_Project_Intake",
+    "listId": "",
+    "automationAccount": "svc-cdpintake-test@fabrikam.com",
+    "groups": {
+      "requesters": { "title": "CDP Intake Requesters", "members": ["SG-All-Employees@fabrikam.com"] },
+      "reviewers": { "title": "CDP Intake Reviewers", "members": ["data-platform-team@fabrikam.com"] },
+      "automation": { "title": "CDP Intake Automation", "members": ["svc-cdpintake-test@fabrikam.com"] }
+    }
+  },
+  "powerPlatform": {
+    "environmentUrl": "https://fabrikam-cdp-test.crm4.dynamics.com/",
+    "solutionUniqueName": "CDPProjectIntake",
+    "appShareGroup": "SG-CDP-Intake-Users-Test"
+  },
+  "environmentVariables": {
+    "cdp_SharePointSiteUrl": "https://fabrikam.sharepoint.com/sites/DataPlatformIntake",
+    "cdp_SharePointListName": "CDP_Project_Intake",
+    "cdp_TeamEmail": "data-platform-team@fabrikam.com",
+    "cdp_BusinessTimeZone": "GMT Standard Time",
+    "cdp_BrandName": "DPT",
+    "cdp_HeaderTitle": "Data Platform Project Intake (TEST)",
+    "cdp_PrimaryColor": "#0E7C66",
+    "cdp_SecondaryColor": "#1D2939",
+    "cdp_SupportEmail": "dpt-support@fabrikam.com",
+    "cdp_AdminAlertEmail": "dpt-admins@fabrikam.com",
+    "cdp_LogoUrl": "builtin",
+    "cdp_ItemLockdownEnabled": "true"
+  },
+  "connectionReferences": {
+    "cdp_CDPIntakeSharePoint": "",
+    "cdp_CDPIntakeOutlook": ""
+  }
+}

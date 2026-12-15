@@ -1,0 +1,11 @@
+Create a blank screen named scrConfirmation, then set these screen properties (property, then formula):
+
+Fill:
+nfColorPage
+
+LoadingSpinnerColor:
+gblTheme.Primary
+
+OnVisible:
+// The ticket is generated ONLY by the backend flow. This screen waits for it; it never invents one.
+UpdateContext({locTicket: "", locPolls: 0, locPolling: true, locTimedOut: false, locProcessingFailed: false})

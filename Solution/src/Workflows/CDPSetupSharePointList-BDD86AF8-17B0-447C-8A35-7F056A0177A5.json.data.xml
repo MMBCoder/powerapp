@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{bdd86af8-17b0-447c-8a35-7f056a0177a5}" Name="CDP - Setup SharePoint List" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/CDPSetupSharePointList-BDD86AF8-17B0-447C-8A35-7F056A0177A5.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>0</StateCode>
+  <StatusCode>1</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="CDP - Setup SharePoint List" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Run once per site: creates or completes the CDP_Project_Intake list, columns, views and permission model through the SharePoint connection, then emails a report." />
+  </Descriptions>
+</Workflow>

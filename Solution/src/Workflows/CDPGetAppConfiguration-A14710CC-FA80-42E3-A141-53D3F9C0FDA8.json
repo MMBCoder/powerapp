@@ -1,0 +1,132 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "CDP Brand Name (cdp_BrandName)": {
+          "defaultValue": "CDP",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_BrandName"
+          }
+        },
+        "CDP Header Title (cdp_HeaderTitle)": {
+          "defaultValue": "CDP Project Intake",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_HeaderTitle"
+          }
+        },
+        "CDP Primary Color (cdp_PrimaryColor)": {
+          "defaultValue": "#155EEF",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_PrimaryColor"
+          }
+        },
+        "CDP Secondary Color (cdp_SecondaryColor)": {
+          "defaultValue": "#101828",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SecondaryColor"
+          }
+        },
+        "CDP Support Email (cdp_SupportEmail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SupportEmail"
+          }
+        },
+        "CDP Logo URL (cdp_LogoUrl)": {
+          "defaultValue": "builtin",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_LogoUrl"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Respond_to_PowerApp": {
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "brandname": "@{parameters('CDP Brand Name (cdp_BrandName)')}",
+              "headertitle": "@{parameters('CDP Header Title (cdp_HeaderTitle)')}",
+              "primarycolor": "@{parameters('CDP Primary Color (cdp_PrimaryColor)')}",
+              "secondarycolor": "@{parameters('CDP Secondary Color (cdp_SecondaryColor)')}",
+              "supportemail": "@{parameters('CDP Support Email (cdp_SupportEmail)')}",
+              "logourl": "@{parameters('CDP Logo URL (cdp_LogoUrl)')}"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "brandname": {
+                  "title": "brandname",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                },
+                "headertitle": {
+                  "title": "headertitle",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                },
+                "primarycolor": {
+                  "title": "primarycolor",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                },
+                "secondarycolor": {
+                  "title": "secondarycolor",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                },
+                "supportemail": {
+                  "title": "supportemail",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                },
+                "logourl": {
+                  "title": "logourl",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                }
+              }
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "af02c2ae-158d-504d-9724-fdf7b1568770"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

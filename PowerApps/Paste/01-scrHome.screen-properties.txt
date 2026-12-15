@@ -1,0 +1,7 @@
+Create a blank screen named scrHome, then set these screen properties (property, then formula):
+
+Fill:
+nfColorPage
+
+LoadingSpinnerColor:
+gblTheme.Primary

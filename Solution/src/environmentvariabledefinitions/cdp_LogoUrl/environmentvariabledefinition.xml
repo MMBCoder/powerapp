@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="cdp_LogoUrl">
+  <defaultvalue>builtin</defaultvalue>
+  <description default="https URL of a logo image readable by all employees (e.g. in SharePoint Site Assets), or 'builtin' for the generated monogram logo.">
+    <label description="https URL of a logo image readable by all employees (e.g. in SharePoint Site Assets), or 'builtin' for the generated monogram logo." languagecode="1033" />
+  </description>
+  <displayname default="CDP Logo URL">
+    <label description="CDP Logo URL" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

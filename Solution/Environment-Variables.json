@@ -1,0 +1,119 @@
+{
+  "description": "Environment variable definitions for the CDP Project Intake solution (publisher prefix cdp). Single source of truth: tools/build_solution.py generates the solution XML and flow parameters from this file, and Solution/tools/New-CDPDeploymentSettings.ps1 maps Configuration/*.json values onto it. Values are tenant-specific and are NOT shipped in the solution; defaults are only for non-sensitive branding/behaviour.",
+  "typeCodes": { "String": 100000000, "Number": 100000001, "Boolean": 100000002, "JSON": 100000003, "DataSource": 100000004, "Secret": 100000005 },
+  "environmentVariables": [
+    {
+      "schemaName": "cdp_SharePointSiteUrl",
+      "displayName": "CDP SharePoint Site URL",
+      "type": "DataSource",
+      "connector": "shared_sharepointonline",
+      "parameterKey": "dataset",
+      "requiredForDeployment": true,
+      "defaultValue": null,
+      "description": "Absolute URL of the SharePoint site that hosts the CDP_Project_Intake list, e.g. https://contoso.sharepoint.com/sites/CDPIntake. Used by the canvas app data source and every flow.",
+      "usedBy": ["Canvas app data source", "CDP - Process Project Request", "CDP - Process Request Core", "CDP - Retry Failed Processing"]
+    },
+    {
+      "schemaName": "cdp_SharePointListName",
+      "displayName": "CDP SharePoint List Name",
+      "type": "DataSource",
+      "connector": "shared_sharepointonline",
+      "parameterKey": "table",
+      "parent": "cdp_SharePointSiteUrl",
+      "requiredForDeployment": true,
+      "defaultValue": null,
+      "description": "The intake list. Accepts the list ID (GUID, what the import wizard's picker stores) or the list title CDP_Project_Intake. Flows detect which one was supplied.",
+      "usedBy": ["Canvas app data source", "CDP - Process Project Request", "CDP - Process Request Core", "CDP - Retry Failed Processing"]
+    },
+    {
+      "schemaName": "cdp_TeamEmail",
+      "displayName": "CDP Team Email",
+      "type": "String",
+      "requiredForDeployment": true,
+      "defaultValue": null,
+      "description": "Mailbox or distribution list that receives every new-request notification.",
+      "usedBy": ["CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_BusinessTimeZone",
+      "displayName": "CDP Business Time Zone",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "India Standard Time",
+      "description": "Windows time zone ID used for the ticket timestamp and email dates (e.g. India Standard Time, GMT Standard Time, Eastern Standard Time). Must match the SharePoint site's regional time zone. Changing it never alters tickets already issued.",
+      "usedBy": ["CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_BrandName",
+      "displayName": "CDP Brand Name",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "CDP",
+      "description": "Short team brand shown in the app logo badge and in email subjects ([CDP] New Project Request ...).",
+      "usedBy": ["CDP Get App Configuration", "CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_HeaderTitle",
+      "displayName": "CDP Header Title",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "CDP Project Intake",
+      "description": "Application name / header title shown in the app and email headers.",
+      "usedBy": ["CDP Get App Configuration", "CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_PrimaryColor",
+      "displayName": "CDP Primary Color",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "#155EEF",
+      "description": "Primary brand colour (#RRGGBB). The app picks black or white text on it automatically for contrast.",
+      "usedBy": ["CDP Get App Configuration", "CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_SecondaryColor",
+      "displayName": "CDP Secondary Color",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "#101828",
+      "description": "Secondary brand colour (#RRGGBB) used for the app header band.",
+      "usedBy": ["CDP Get App Configuration"]
+    },
+    {
+      "schemaName": "cdp_SupportEmail",
+      "displayName": "CDP Support Email",
+      "type": "String",
+      "requiredForDeployment": true,
+      "defaultValue": null,
+      "description": "Support contact shown to employees in the app and in confirmation emails.",
+      "usedBy": ["CDP Get App Configuration", "CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_AdminAlertEmail",
+      "displayName": "CDP Admin Alert Email",
+      "type": "String",
+      "requiredForDeployment": true,
+      "defaultValue": null,
+      "description": "Mailbox that receives processing-failure alerts. Use the CDP team mailbox if there is no separate admin mailbox.",
+      "usedBy": ["CDP - Process Request Core"]
+    },
+    {
+      "schemaName": "cdp_LogoUrl",
+      "displayName": "CDP Logo URL",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "builtin",
+      "description": "https URL of a logo image readable by all employees (e.g. in SharePoint Site Assets), or 'builtin' for the generated monogram logo.",
+      "usedBy": ["CDP Get App Configuration"]
+    },
+    {
+      "schemaName": "cdp_ItemLockdownEnabled",
+      "displayName": "CDP Item Lockdown Enabled",
+      "type": "String",
+      "requiredForDeployment": false,
+      "defaultValue": "true",
+      "description": "'true' (recommended) restricts each processed request so its requester keeps Read access only and can no longer change the ticket, status or processing fields. 'false' leaves list-level item security only.",
+      "usedBy": ["CDP - Process Request Core"]
+    }
+  ]
+}

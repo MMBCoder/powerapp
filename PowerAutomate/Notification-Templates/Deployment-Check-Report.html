@@ -1,0 +1,40 @@
+<!--
+  Deployment check report - sent by "CDP - Setup SharePoint List" and "CDP - Run Smoke Test" to the
+  CDP Admin Alert Email (or the CDP Team Email when no admin mailbox is set). One row per step/check.
+  Placeholders {{...}} are replaced with flow expressions by tools/build_solution.py; every value
+  that can contain user or SharePoint text is HTML-encoded by the flow before it is inserted.
+-->
+<div style="margin:0;padding:0;background:#F2F4F7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F2F4F7;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="720" cellpadding="0" cellspacing="0" border="0" style="width:720px;max-width:720px;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:8px;font-family:'Segoe UI',Arial,sans-serif;color:#101828;">
+  <tr>
+    <td style="background:{{BannerColor}};border-radius:8px 8px 0 0;padding:18px 28px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#FFFFFF;">{{HeaderTitle}} - deployment check</td>
+  </tr>
+  <tr>
+    <td style="padding:24px 28px 8px 28px;">
+      <h1 style="margin:0 0 8px 0;font-size:20px;line-height:28px;font-weight:600;">{{ReportTitle}}</h1>
+      <p style="margin:0 0 16px 0;font-size:14px;line-height:22px;color:#344054;">{{Summary}}</p>
+      <p style="margin:0 0 16px 0;font-size:13px;line-height:20px;color:#475467;">SharePoint site: <a href="{{SiteUrl}}" style="color:#155EEF;">{{SiteUrl}}</a></p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;line-height:19px;">
+        <tr>
+          <th align="left" style="padding:8px 8px 8px 0;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;">Step</th>
+          <th align="left" style="padding:8px;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;">Target</th>
+          <th align="left" style="padding:8px;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;">Result</th>
+          <th align="left" style="padding:8px 0 8px 8px;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;">Detail</th>
+        </tr>
+        {{Rows}}
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:16px 28px 28px 28px;">
+      <p style="margin:0 0 8px 0;font-size:13px;font-weight:600;color:#475467;text-transform:uppercase;letter-spacing:0.06em;">Next steps</p>
+      <p style="margin:0 0 16px 0;font-size:14px;line-height:22px;color:#344054;">{{NextSteps}}</p>
+      <p style="margin:0;font-size:12px;line-height:18px;color:#667085;">Flow run {{RunId}} at {{OccurredAt}} UTC. The same table is in the flow's run history (Compose_Report). See Documentation/New-Tenant-Quick-Start.md and Documentation/Troubleshooting.md.</p>
+    </td>
+  </tr>
+</table>
+</td></tr>
+</table>
+</div>

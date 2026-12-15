@@ -1,0 +1,59 @@
+<!--
+  Requester confirmation - sent by "CDP - Process Request Core" to the authenticated creator
+  (SharePoint Created By), never to an address typed by the client.
+  Placeholders {{...}} are replaced with flow expressions by tools/build_solution.py.
+-->
+<div style="margin:0;padding:0;background:#F2F4F7;">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0;">Your request {{ProjectName}} was received. Ticket {{TicketNumber}}.</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F2F4F7;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:8px;font-family:'Segoe UI',Arial,sans-serif;color:#101828;">
+  <tr>
+    <td style="background:{{PrimaryColor}};border-radius:8px 8px 0 0;padding:20px 28px;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#FFFFFF;">{{HeaderTitle}}</td>
+  </tr>
+  <tr>
+    <td style="padding:28px 28px 8px 28px;">
+      <h1 style="margin:0 0 12px 0;font-size:22px;line-height:30px;font-weight:600;">Thank you, {{RequesterName}}</h1>
+      <p style="margin:0 0 20px 0;font-size:15px;line-height:23px;color:#344054;">Your project request has been submitted successfully to the {{BrandName}} team. Please keep your ticket number for any follow-up.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EFF4FF;border:1px solid #B2CCFF;border-radius:8px;">
+        <tr><td style="padding:16px 20px;">
+          <p style="margin:0 0 4px 0;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#1849A9;">Your ticket number</p>
+          <p style="margin:0;font-size:22px;font-weight:700;color:#101828;font-family:Consolas,'Courier New',monospace;">{{TicketNumber}}</p>
+        </td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:16px 28px 8px 28px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:14px;line-height:21px;">
+        <tr><td style="width:190px;padding:9px 0;border-bottom:1px solid #EAECF0;color:#475467;">Project name</td><td style="padding:9px 0;border-bottom:1px solid #EAECF0;">{{ProjectName}}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #EAECF0;color:#475467;">Expected go-live date</td><td style="padding:9px 0;border-bottom:1px solid #EAECF0;">{{GoLiveDate}}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #EAECF0;color:#475467;">Submitted</td><td style="padding:9px 0;border-bottom:1px solid #EAECF0;">{{SubmissionDate}}</td></tr>
+        <tr><td style="padding:9px 0;border-bottom:1px solid #EAECF0;color:#475467;">Status</td><td style="padding:9px 0;border-bottom:1px solid #EAECF0;font-weight:600;">Submitted</td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:20px 28px 8px 28px;">
+      <p style="margin:0 0 8px 0;font-size:15px;font-weight:600;">What happens next</p>
+      <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#344054;">1. The {{BrandName}} team reviews your request and its supporting documents.</p>
+      <p style="margin:0 0 6px 0;font-size:14px;line-height:22px;color:#344054;">2. You can follow the status at any time in <strong>My Submitted Requests</strong> in the app.</p>
+      <p style="margin:0;font-size:14px;line-height:22px;color:#344054;">3. The team will contact you if they need more information.</p>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:20px 28px 28px 28px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="background:{{PrimaryColor}};border-radius:6px;"><a href="{{ItemUrl}}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">View your request</a></td>
+      </tr></table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:16px 28px;border-top:1px solid #EAECF0;font-size:12px;line-height:18px;color:#667085;">
+      Questions? Contact {{SupportEmail}} and quote {{TicketNumber}}. This message was sent automatically; replies are not monitored.
+    </td>
+  </tr>
+</table>
+</td></tr>
+</table>
+</div>

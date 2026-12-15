@@ -1,0 +1,44 @@
+{
+  "$schema": "./configuration.schema.json",
+  "environment": "Production",
+  "description": "TEMPLATE. Copy to Production.json (git-ignored), replace every <<...>> token, then run Solution/tools/New-CDPDeploymentSettings.ps1 -ConfigPath Configuration/Production.json. Contains no secrets by design.",
+  "tenant": {
+    "name": "<<PRODUCTION TENANT NAME>>",
+    "tenantDomain": "<<tenant>>.onmicrosoft.com",
+    "pnpClientId": "<<PNP-ENTRA-APP-CLIENT-ID>>"
+  },
+  "sharePoint": {
+    "siteUrl": "https://<<tenant>>.sharepoint.com/sites/<<cdp-site>>",
+    "listTitle": "CDP_Project_Intake",
+    "listId": "",
+    "automationAccount": "<<automation-service-account>>@<<domain>>",
+    "groups": {
+      "requesters": { "title": "CDP Intake Requesters", "members": ["<<all-employees-security-group>>@<<domain>>"] },
+      "reviewers": { "title": "CDP Intake Reviewers", "members": ["<<cdp-team-security-group>>@<<domain>>"] },
+      "automation": { "title": "CDP Intake Automation", "members": ["<<automation-service-account>>@<<domain>>"] }
+    }
+  },
+  "powerPlatform": {
+    "environmentUrl": "https://<<org>>.crm.dynamics.com/",
+    "solutionUniqueName": "CDPProjectIntake",
+    "appShareGroup": "<<entra-security-group-for-app-users>>"
+  },
+  "environmentVariables": {
+    "cdp_SharePointSiteUrl": "https://<<tenant>>.sharepoint.com/sites/<<cdp-site>>",
+    "cdp_SharePointListName": "CDP_Project_Intake",
+    "cdp_TeamEmail": "<<cdp-team-mailbox>>@<<domain>>",
+    "cdp_BusinessTimeZone": "India Standard Time",
+    "cdp_BrandName": "CDP",
+    "cdp_HeaderTitle": "CDP Project Intake",
+    "cdp_PrimaryColor": "#155EEF",
+    "cdp_SecondaryColor": "#101828",
+    "cdp_SupportEmail": "<<cdp-support-mailbox>>@<<domain>>",
+    "cdp_AdminAlertEmail": "<<cdp-admin-mailbox>>@<<domain>>",
+    "cdp_LogoUrl": "builtin",
+    "cdp_ItemLockdownEnabled": "true"
+  },
+  "connectionReferences": {
+    "cdp_CDPIntakeSharePoint": "",
+    "cdp_CDPIntakeOutlook": ""
+  }
+}

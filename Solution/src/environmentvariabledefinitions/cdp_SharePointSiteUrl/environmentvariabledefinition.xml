@@ -1,0 +1,15 @@
+<environmentvariabledefinition schemaname="cdp_SharePointSiteUrl">
+  <apiid>/providers/microsoft.powerapps/apis/shared_sharepointonline</apiid>
+  <description default="Absolute URL of the SharePoint site that hosts the CDP_Project_Intake list, e.g. https://contoso.sharepoint.com/sites/CDPIntake. Used by the canvas app data source and every flow.">
+    <label description="Absolute URL of the SharePoint site that hosts the CDP_Project_Intake list, e.g. https://contoso.sharepoint.com/sites/CDPIntake. Used by the canvas app data source and every flow." languagecode="1033" />
+  </description>
+  <displayname default="CDP SharePoint Site URL">
+    <label description="CDP SharePoint Site URL" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <parameterkey>dataset</parameterkey>
+  <secretstore>0</secretstore>
+  <type>100000004</type>
+</environmentvariabledefinition>

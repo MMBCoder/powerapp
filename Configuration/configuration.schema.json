@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cdp.local/schemas/cdp-intake-configuration.json",
+  "title": "CDP Project Intake - per-tenant deployment configuration",
+  "description": "One file per target environment/tenant. Consumed by the SharePoint scripts and by Solution/tools/New-CDPDeploymentSettings.ps1. Never put secrets, passwords or connection credentials in these files.",
+  "type": "object",
+  "required": ["environment", "tenant", "sharePoint", "powerPlatform", "environmentVariables", "connectionReferences"],
+  "additionalProperties": false,
+  "definitions": {
+    "email": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
+    "httpsUrl": { "type": "string", "pattern": "^https://[^\\s]+$" },
+    "hexColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "principalList": {
+      "type": "array",
+      "description": "UPNs, Entra security group emails, SharePoint claims (c:0t.c|tenant|<objectId>) or the token EveryoneExceptExternalUsers.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "group": {
+      "type": "object",
+      "required": ["title", "members"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "members": { "$ref": "#/definitions/principalList" }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "environment": { "enum": ["Development", "Test", "Production"] },
+    "description": { "type": "string" },
+    "tenant": {
+      "type": "object",
+      "required": ["tenantDomain", "pnpClientId"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "tenantDomain": { "type": "string", "minLength": 3 },
+        "pnpClientId": {
+          "type": "string",
+          "description": "Application (client) ID of the tenant's own Entra app registration used by PnP.PowerShell interactive sign-in. Not a secret.",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|<<.+>>)$"
+        }
+      }
+    },
+    "sharePoint": {
+      "type": "object",
+      "required": ["siteUrl", "listTitle", "groups", "automationAccount"],
+      "additionalProperties": false,
+      "properties": {
+        "siteUrl": { "$ref": "#/definitions/httpsUrl" },
+        "listTitle": { "type": "string", "minLength": 1 },
+        "listId": { "type": "string", "description": "Filled in after provisioning (printed by Provision-CDPProjectIntake.ps1). Optional." },
+        "automationAccount": { "type": "string", "minLength": 3 },
+        "groups": {
+          "type": "object",
+          "required": ["requesters", "reviewers", "automation"],
+          "additionalProperties": false,
+          "properties": {
+            "requesters": { "$ref": "#/definitions/group" },
+            "reviewers": { "$ref": "#/definitions/group" },
+            "automation": { "$ref": "#/definitions/group" }
+          }
+        }
+      }
+    },
+    "powerPlatform": {
+      "type": "object",
+      "required": ["environmentUrl", "solutionUniqueName"],
+      "additionalProperties": false,
+      "properties": {
+        "environmentUrl": { "$ref": "#/definitions/httpsUrl" },
+        "solutionUniqueName": { "const": "CDPProjectIntake" },
+        "appShareGroup": { "type": "string" }
+      }
+    },
+    "environmentVariables": {
+      "type": "object",
+      "required": [
+        "cdp_SharePointSiteUrl", "cdp_SharePointListName", "cdp_TeamEmail", "cdp_BusinessTimeZone",
+        "cdp_BrandName", "cdp_HeaderTitle", "cdp_PrimaryColor", "cdp_SecondaryColor",
+        "cdp_SupportEmail", "cdp_AdminAlertEmail", "cdp_LogoUrl", "cdp_ItemLockdownEnabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cdp_SharePointSiteUrl": { "$ref": "#/definitions/httpsUrl" },
+        "cdp_SharePointListName": { "type": "string", "minLength": 1 },
+        "cdp_TeamEmail": { "$ref": "#/definitions/email" },
+        "cdp_BusinessTimeZone": { "type": "string", "minLength": 3, "description": "Windows time zone ID, e.g. India Standard Time." },
+        "cdp_BrandName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "cdp_HeaderTitle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "cdp_PrimaryColor": { "$ref": "#/definitions/hexColor" },
+        "cdp_SecondaryColor": { "$ref": "#/definitions/hexColor" },
+        "cdp_SupportEmail": { "$ref": "#/definitions/email" },
+        "cdp_AdminAlertEmail": { "$ref": "#/definitions/email" },
+        "cdp_LogoUrl": { "type": "string", "pattern": "^(builtin|https://[^\\s]+)$" },
+        "cdp_ItemLockdownEnabled": { "enum": ["true", "false"] }
+      }
+    },
+    "connectionReferences": {
+      "type": "object",
+      "description": "Connection IDs (not credentials) created by the target tenant administrator. Leave blank to bind interactively during import.",
+      "required": ["cdp_CDPIntakeSharePoint", "cdp_CDPIntakeOutlook"],
+      "additionalProperties": false,
+      "properties": {
+        "cdp_CDPIntakeSharePoint": { "type": "string" },
+        "cdp_CDPIntakeOutlook": { "type": "string" }
+      }
+    }
+  }
+}

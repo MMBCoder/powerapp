@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="cdp_ItemLockdownEnabled">
+  <defaultvalue>true</defaultvalue>
+  <description default="'true' (recommended) restricts each processed request so its requester keeps Read access only and can no longer change the ticket, status or processing fields. 'false' leaves list-level item security only.">
+    <label description="'true' (recommended) restricts each processed request so its requester keeps Read access only and can no longer change the ticket, status or processing fields. 'false' leaves list-level item security only." languagecode="1033" />
+  </description>
+  <displayname default="CDP Item Lockdown Enabled">
+    <label description="CDP Item Lockdown Enabled" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,1244 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cdp_CDPIntakeSharePoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cdp_CDPIntakeOutlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "CDP SharePoint Site URL (cdp_SharePointSiteUrl)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SharePointSiteUrl"
+          }
+        },
+        "CDP SharePoint List Name (cdp_SharePointListName)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SharePointListName"
+          }
+        },
+        "CDP Team Email (cdp_TeamEmail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_TeamEmail"
+          }
+        },
+        "CDP Admin Alert Email (cdp_AdminAlertEmail)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_AdminAlertEmail"
+          }
+        },
+        "CDP Business Time Zone (cdp_BusinessTimeZone)": {
+          "defaultValue": "India Standard Time",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_BusinessTimeZone"
+          }
+        },
+        "CDP Brand Name (cdp_BrandName)": {
+          "defaultValue": "CDP",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_BrandName"
+          }
+        },
+        "CDP Header Title (cdp_HeaderTitle)": {
+          "defaultValue": "CDP Project Intake",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_HeaderTitle"
+          }
+        },
+        "CDP Item Lockdown Enabled (cdp_ItemLockdownEnabled)": {
+          "defaultValue": "true",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_ItemLockdownEnabled"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "boolean": {
+                  "title": "Keep the test item",
+                  "type": "boolean",
+                  "x-ms-dynamically-added": true,
+                  "description": "Optional. Yes = keep the test entry in the list after a successful test (it is always kept when a check fails).",
+                  "x-ms-content-hint": "BOOLEAN"
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_varLog": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varLog",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "96ba3f37-9262-5489-8a18-a76001fda8c3"
+          }
+        },
+        "Initialize_varStop": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varStop",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_varLog": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f4053eb5-5b95-568f-ac01-cbdb53665c9c"
+          }
+        },
+        "Initialize_varItemId": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varItemId",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_varStop": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7f602cf1-364d-56ea-9ce0-167c7cf7c295"
+          }
+        },
+        "Initialize_varItem": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varItem",
+                "type": "object",
+                "value": {}
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_varItemId": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "af435bc1-9417-5530-9b15-2835c972287b"
+          }
+        },
+        "Initialize_varPolls": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varPolls",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_varItem": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f298c998-e0c2-59ca-bade-a0708dcbbf6c"
+          }
+        },
+        "Initialize_varListUrl": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varListUrl",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_varPolls": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e1cf145a-8116-5eb9-a866-5d393a2113dc"
+          }
+        },
+        "Compose_Config": {
+          "type": "Compose",
+          "inputs": {
+            "siteUrl": "@{trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))}",
+            "listRef": "@{trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), ''))}",
+            "teamEmail": "@{trim(coalesce(parameters('CDP Team Email (cdp_TeamEmail)'), ''))}",
+            "adminEmail": "@{trim(coalesce(parameters('CDP Admin Alert Email (cdp_AdminAlertEmail)'), ''))}",
+            "timeZone": "@{trim(coalesce(parameters('CDP Business Time Zone (cdp_BusinessTimeZone)'), 'India Standard Time'))}",
+            "brandName": "@{trim(coalesce(parameters('CDP Brand Name (cdp_BrandName)'), 'CDP'))}",
+            "headerTitle": "@{trim(coalesce(parameters('CDP Header Title (cdp_HeaderTitle)'), 'CDP Project Intake'))}",
+            "lockdown": "@equals(toLower(trim(coalesce(parameters('CDP Item Lockdown Enabled (cdp_ItemLockdownEnabled)'), 'true'))), 'true')",
+            "keepItem": "@equals(triggerBody()?['boolean'], true)"
+          },
+          "runAfter": {
+            "Initialize_varListUrl": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "333d6576-cc80-5c20-a669-1bd8e13bb727"
+          }
+        },
+        "Compose_List_Api": {
+          "type": "Compose",
+          "inputs": "@{if(and(equals(length(outputs('Compose_Config')?['listRef']), 36), equals(length(split(outputs('Compose_Config')?['listRef'], '-')), 5)), concat('_api/web/lists(guid''', outputs('Compose_Config')?['listRef'], ''')'), concat('_api/web/lists/GetByTitle(''', encodeUriComponent(replace(outputs('Compose_Config')?['listRef'], '''', '''''')), ''')'))}",
+          "runAfter": {
+            "Compose_Config": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "66f51d90-47cd-5af2-b5ca-74166a430065"
+          }
+        },
+        "Condition_Config_Valid": {
+          "type": "If",
+          "expression": "@and(startsWith(toLower(outputs('Compose_Config')?['siteUrl']), 'https://'), not(empty(outputs('Compose_Config')?['listRef'])), contains(outputs('Compose_Config')?['teamEmail'], '@'))",
+          "actions": {},
+          "else": {
+            "actions": {
+              "Log_Config_Invalid": {
+                "type": "AppendToArrayVariable",
+                "inputs": {
+                  "name": "varLog",
+                  "value": {
+                    "step": "Configuration",
+                    "target": "Environment variables",
+                    "status": "Failed",
+                    "detail": "@{concat(if(startsWith(toLower(outputs('Compose_Config')?['siteUrl']), 'https://'), '', 'CDP SharePoint Site URL is missing or not https. '), if(empty(outputs('Compose_Config')?['listRef']), 'CDP SharePoint List Name is empty (set it to CDP_Project_Intake). ', ''), if(contains(outputs('Compose_Config')?['teamEmail'], '@'), '', 'CDP Team Email is missing. '), 'Set the values in Solutions > CDP Project Intake > Environment variables, turn the flows off and on, then run this test again.')}"
+                  }
+                },
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "6f8720ed-d5cc-5905-ac22-e2368626f85a"
+                }
+              },
+              "Set_varStop_Config": {
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "varStop",
+                  "value": true
+                },
+                "runAfter": {
+                  "Log_Config_Invalid": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "642694f9-84f4-5799-87f4-047b55469269"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Compose_List_Api": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b457b6bb-765f-5b27-a01e-5a8b91f87b5a"
+          }
+        },
+        "Condition_Can_Save": {
+          "type": "If",
+          "expression": "@not(variables('varStop'))",
+          "actions": {
+            "Scope_Save_Test_Entry": {
+              "type": "Scope",
+              "actions": {
+                "Http_Get_Connection_User": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Compose_Config')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "_api/web/currentuser?$select=Id,Email,LoginName,Title",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata"
+                      }
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 4,
+                      "interval": "PT10S",
+                      "minimumInterval": "PT5S",
+                      "maximumInterval": "PT1H"
+                    }
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "1af7fc1f-f2f4-5e0b-bffd-f6ddbc5fbee4"
+                  }
+                },
+                "Http_Get_Test_List": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Compose_Config')?['siteUrl']",
+                      "parameters/method": "GET",
+                      "parameters/uri": "@{outputs('Compose_List_Api')}?$select=Title,RootFolder/ServerRelativeUrl&$expand=RootFolder",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata"
+                      }
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 4,
+                      "interval": "PT10S",
+                      "minimumInterval": "PT5S",
+                      "maximumInterval": "PT1H"
+                    }
+                  },
+                  "runAfter": {
+                    "Http_Get_Connection_User": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "561bb289-b57a-54aa-9449-36b5d2285140"
+                  }
+                },
+                "Set_varListUrl": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varListUrl",
+                    "value": "@{concat(uriScheme(outputs('Compose_Config')?['siteUrl']), '://', uriHost(outputs('Compose_Config')?['siteUrl']), coalesce(body('Http_Get_Test_List')?['RootFolder']?['ServerRelativeUrl'], ''))}"
+                  },
+                  "runAfter": {
+                    "Http_Get_Test_List": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "d9ba68c1-fe5b-5782-8951-d8da58e537c1"
+                  }
+                },
+                "Compose_Test_Item": {
+                  "type": "Compose",
+                  "inputs": {
+                    "Title": "@{concat('[SMOKE TEST] ', outputs('Compose_Config')?['brandName'], ' Intake ', utcNow('yyyy-MM-dd HH:mm'), ' UTC')}",
+                    "Description": "Automated end-to-end test entry created by the CDP - Run Smoke Test flow. It checks that entries are saved to this list, receive a ticket number and trigger both emails. It is removed automatically when every check passes.",
+                    "RequesterEmail": "@{if(empty(coalesce(body('Http_Get_Connection_User')?['Email'], '')), last(split(coalesce(body('Http_Get_Connection_User')?['LoginName'], ''), '|')), body('Http_Get_Connection_User')?['Email'])}",
+                    "SubmissionDate": "@{utcNow()}",
+                    "ExpectedGoLiveDate": "@{formatDateTime(addDays(utcNow(), 30), 'yyyy-MM-dd')}"
+                  },
+                  "runAfter": {
+                    "Set_varListUrl": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "0597e13d-2692-5598-9d43-73e308864fec"
+                  }
+                },
+                "Http_Create_Test_Item": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@outputs('Compose_Config')?['siteUrl']",
+                      "parameters/method": "POST",
+                      "parameters/uri": "@{outputs('Compose_List_Api')}/items",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata"
+                      },
+                      "parameters/body": "@string(outputs('Compose_Test_Item'))"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    },
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 4,
+                      "interval": "PT10S",
+                      "minimumInterval": "PT5S",
+                      "maximumInterval": "PT1H"
+                    }
+                  },
+                  "runAfter": {
+                    "Compose_Test_Item": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "2cb65275-6436-5683-8817-beb6cd48c2bf"
+                  }
+                },
+                "Set_varItemId": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varItemId",
+                    "value": "@int(body('Http_Create_Test_Item')?['Id'])"
+                  },
+                  "runAfter": {
+                    "Http_Create_Test_Item": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "56e54307-252f-586b-9aad-1b60bad1b240"
+                  }
+                },
+                "Log_Test_Item_Saved": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "varLog",
+                    "value": {
+                      "step": "Entry saved to the SharePoint list",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "Passed",
+                      "detail": "@{concat('Saved by ', coalesce(body('Http_Get_Connection_User')?['Email'], body('Http_Get_Connection_User')?['Title'], 'the connection account'), ' in ', variables('varListUrl'), '.')}"
+                    }
+                  },
+                  "runAfter": {
+                    "Set_varItemId": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "0a759b45-dfbb-592a-aed5-df9f4122496d"
+                  }
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "15fd3a7b-17dd-53be-a397-a9f401034b27"
+              }
+            },
+            "Scope_Save_Test_Entry_Catch": {
+              "type": "Scope",
+              "actions": {
+                "Filter_Create_Failures": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@result('Scope_Save_Test_Entry')",
+                    "where": "@equals(item()?['status'], 'Failed')"
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "6c0d7d82-7ed7-5988-b958-8c9d98f90656"
+                  }
+                },
+                "Log_Test_Item_Failed": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "varLog",
+                    "value": {
+                      "step": "Entry saved to the SharePoint list",
+                      "target": "@{outputs('Compose_Config')?['listRef']}",
+                      "status": "Failed",
+                      "detail": "@{concat('Could not save a test entry: ', concat(coalesce(first(coalesce(body('Filter_Create_Failures'), createArray()))?['name'], 'unknown step'), ': ', coalesce(first(coalesce(body('Filter_Create_Failures'), createArray()))?['outputs']?['body']?['odata.error']?['message']?['value'], first(coalesce(body('Filter_Create_Failures'), createArray()))?['outputs']?['body']?['message'], first(coalesce(body('Filter_Create_Failures'), createArray()))?['outputs']?['body']?['error']?['message'], first(coalesce(body('Filter_Create_Failures'), createArray()))?['error']?['message'], 'see the flow run history')), '. Run CDP - Setup SharePoint List first, and check CDP SharePoint Site URL / List Name and the connection account''s access.')}"
+                    }
+                  },
+                  "runAfter": {
+                    "Filter_Create_Failures": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "72482715-8f16-578d-bd2d-c3b805d89803"
+                  }
+                },
+                "Set_varStop_Create": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varStop",
+                    "value": true
+                  },
+                  "runAfter": {
+                    "Log_Test_Item_Failed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "05c4ae03-7631-508b-960f-40368ca3417b"
+                  }
+                }
+              },
+              "runAfter": {
+                "Scope_Save_Test_Entry": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "472c3254-fe57-56cf-84c3-4efeb6e36c3f"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Condition_Config_Valid": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9c7dc93b-007b-5910-aa4b-ac12310f46c1"
+          }
+        },
+        "Condition_Entry_Saved": {
+          "type": "If",
+          "expression": "@not(variables('varStop'))",
+          "actions": {
+            "Scope_Wait_And_Check": {
+              "type": "Scope",
+              "actions": {
+                "Until_Processed": {
+                  "type": "Until",
+                  "expression": "@or(equals(coalesce(variables('varItem')?['FlowProcessingStatus'], 'Pending'), 'Failed'), and(equals(coalesce(variables('varItem')?['FlowProcessingStatus'], 'Pending'), 'Processed'), not(equals(coalesce(variables('varItem')?['NotificationStatus'], 'Pending'), 'Pending')), not(equals(coalesce(variables('varItem')?['ItemSecurityStatus'], 'Pending'), 'Pending'))))",
+                  "limit": {
+                    "count": 40,
+                    "timeout": "PT30M"
+                  },
+                  "actions": {
+                    "Delay_Between_Checks": {
+                      "type": "Wait",
+                      "inputs": {
+                        "interval": {
+                          "count": 30,
+                          "unit": "Second"
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "5bd1d7db-066b-5790-90b0-23ada99314aa"
+                      }
+                    },
+                    "Increment_varPolls": {
+                      "type": "IncrementVariable",
+                      "inputs": {
+                        "name": "varPolls",
+                        "value": 1
+                      },
+                      "runAfter": {
+                        "Delay_Between_Checks": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "12232728-6d98-5a9d-a7ae-18e421bc4480"
+                      }
+                    },
+                    "Http_Get_Test_Item": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Compose_Config')?['siteUrl']",
+                          "parameters/method": "GET",
+                          "parameters/uri": "@{outputs('Compose_List_Api')}/items(@{variables('varItemId')})?$select=Id,Title,TicketNumber,Created,FlowProcessingStatus,NotificationStatus,TeamNotifiedOn,RequesterNotifiedOn,ItemSecurityStatus,ProcessingAttempts,FlowError,RequesterEmail,RequestedById,AuthorId",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata"
+                          }
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 4,
+                          "interval": "PT10S",
+                          "minimumInterval": "PT5S",
+                          "maximumInterval": "PT1H"
+                        }
+                      },
+                      "runAfter": {
+                        "Increment_varPolls": [
+                          "Succeeded"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "459096b5-99a8-533a-9b42-fc5a3b4c16ff"
+                      }
+                    },
+                    "Condition_Test_Item_Read": {
+                      "type": "If",
+                      "expression": "@equals(outputs('Http_Get_Test_Item')?['statusCode'], 200)",
+                      "actions": {
+                        "Set_varItem": {
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varItem",
+                            "value": "@body('Http_Get_Test_Item')"
+                          },
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "6382b910-2a3f-5653-b5d5-e30f404b6670"
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      },
+                      "runAfter": {
+                        "Http_Get_Test_Item": [
+                          "Succeeded",
+                          "Failed",
+                          "Skipped",
+                          "TimedOut"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "7c7d0414-1122-5c5a-848e-32be2ad2be28"
+                      }
+                    }
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "bb71f26f-a979-5c27-a3d1-d36352cc2bbb"
+                  }
+                },
+                "Compose_Expected_Ticket": {
+                  "type": "Compose",
+                  "inputs": "@{concat('CDP-', convertTimeZone(coalesce(variables('varItem')?['Created'], '2000-01-01T00:00:00Z'), 'UTC', outputs('Compose_Config')?['timeZone'], 'yyMMddHHmmss'), '-', formatNumber(variables('varItemId'), '000000'))}",
+                  "runAfter": {
+                    "Until_Processed": [
+                      "Succeeded",
+                      "Failed",
+                      "Skipped",
+                      "TimedOut"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "603d7b9b-6b0f-5106-a4f2-91e1351067ff"
+                  }
+                },
+                "Compose_Check_Results": {
+                  "type": "Compose",
+                  "inputs": [
+                    {
+                      "step": "Request processed by the flows",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(equals(coalesce(variables('varItem')?['FlowProcessingStatus'], 'Pending'), 'Processed'), 'Passed', 'Failed')}",
+                      "detail": "@{if(equals(coalesce(variables('varItem')?['FlowProcessingStatus'], 'Pending'), 'Processed'), concat('FlowProcessingStatus = Processed after about ', string(div(add(mul(variables('varPolls'), 30), 59), 60)), ' minute(s).'), if(equals(coalesce(variables('varItem')?['FlowProcessingStatus'], 'Pending'), 'Failed'), concat('FlowProcessingStatus = Failed. Flow Error: ', substring(coalesce(variables('varItem')?['FlowError'], ''), 0, min(600, length(coalesce(variables('varItem')?['FlowError'], ''))))), concat('Still ', coalesce(variables('varItem')?['FlowProcessingStatus'], 'Pending'), ' after about ', string(div(add(mul(variables('varPolls'), 30), 59), 60)), ' minutes. Check that CDP - Process Request Core and CDP - Process Project Request are turned on, then look at their run history.')))}"
+                    },
+                    {
+                      "step": "Ticket number issued",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(equals(base64(trim(coalesce(variables('varItem')?['TicketNumber'], ''))), base64(outputs('Compose_Expected_Ticket'))), 'Passed', 'Failed')}",
+                      "detail": "@{if(empty(trim(coalesce(variables('varItem')?['TicketNumber'], ''))), 'No ticket number was saved.', if(equals(base64(trim(coalesce(variables('varItem')?['TicketNumber'], ''))), base64(outputs('Compose_Expected_Ticket'))), concat('Ticket ', trim(coalesce(variables('varItem')?['TicketNumber'], '')), '.'), concat('Ticket ', trim(coalesce(variables('varItem')?['TicketNumber'], '')), ' does not match the expected ', outputs('Compose_Expected_Ticket'), '.')))}"
+                    },
+                    {
+                      "step": "Email to the CDP team",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(not(empty(variables('varItem')?['TeamNotifiedOn'])), 'Passed', 'Failed')}",
+                      "detail": "@{if(empty(variables('varItem')?['TeamNotifiedOn']), concat('Not sent. ', substring(coalesce(variables('varItem')?['FlowError'], ''), 0, min(600, length(coalesce(variables('varItem')?['FlowError'], ''))))), concat('Sent to ', outputs('Compose_Config')?['teamEmail'], ' at ', string(variables('varItem')?['TeamNotifiedOn']), ' (UTC). Look for [', outputs('Compose_Config')?['brandName'], '] New Project Request in that inbox.'))}"
+                    },
+                    {
+                      "step": "Confirmation email to the requester",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(not(empty(variables('varItem')?['RequesterNotifiedOn'])), 'Passed', 'Failed')}",
+                      "detail": "@{if(empty(variables('varItem')?['RequesterNotifiedOn']), concat('Not sent. ', substring(coalesce(variables('varItem')?['FlowError'], ''), 0, min(600, length(coalesce(variables('varItem')?['FlowError'], ''))))), concat('Sent to ', coalesce(body('Http_Get_Connection_User')?['Email'], variables('varItem')?['RequesterEmail'], 'the connection account'), ' at ', string(variables('varItem')?['RequesterNotifiedOn']), ' (UTC).'))}"
+                    },
+                    {
+                      "step": "Notification status recorded",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(equals(variables('varItem')?['NotificationStatus'], 'Sent'), 'Passed', 'Failed')}",
+                      "detail": "@{concat('NotificationStatus = ', coalesce(variables('varItem')?['NotificationStatus'], 'Pending'), '.')}"
+                    },
+                    {
+                      "step": "Item permissions",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(if(outputs('Compose_Config')?['lockdown'], equals(variables('varItem')?['ItemSecurityStatus'], 'Restricted'), equals(variables('varItem')?['ItemSecurityStatus'], 'Not Applicable')), 'Passed', 'Failed')}",
+                      "detail": "@{concat('ItemSecurityStatus = ', coalesce(variables('varItem')?['ItemSecurityStatus'], 'Pending'), if(outputs('Compose_Config')?['lockdown'], ' (expected Restricted: the requester keeps Read access only).', ' (expected Not Applicable: item lockdown is turned off).'))}"
+                    },
+                    {
+                      "step": "Requester recorded from the signed-in identity",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "@{if(and(not(empty(variables('varItem')?['RequestedById'])), equals(variables('varItem')?['RequestedById'], variables('varItem')?['AuthorId'])), 'Passed', 'Failed')}",
+                      "detail": "@{if(and(not(empty(variables('varItem')?['RequestedById'])), equals(variables('varItem')?['RequestedById'], variables('varItem')?['AuthorId'])), 'Requested By = the account that created the entry.', 'Requested By was not set to the creator.')}"
+                    }
+                  ],
+                  "runAfter": {
+                    "Compose_Expected_Ticket": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "1e4c80d2-12f2-5993-add6-7421e3a00de0"
+                  }
+                },
+                "For_Each_Check_Result": {
+                  "type": "Foreach",
+                  "foreach": "@outputs('Compose_Check_Results')",
+                  "actions": {
+                    "Append_Check_Result": {
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "varLog",
+                        "value": "@items('For_Each_Check_Result')"
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "911e7b94-152b-5753-9644-dc86547fc5ae"
+                      }
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  },
+                  "runAfter": {
+                    "Compose_Check_Results": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "d80cbcd8-9945-5188-839a-e97d451a6852"
+                  }
+                },
+                "Filter_Failed_Checks": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@outputs('Compose_Check_Results')",
+                    "where": "@equals(item()?['status'], 'Failed')"
+                  },
+                  "runAfter": {
+                    "For_Each_Check_Result": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "45231106-7818-5d75-8b43-4e98e101f55c"
+                  }
+                },
+                "Condition_Remove_Test_Item": {
+                  "type": "If",
+                  "expression": "@and(not(outputs('Compose_Config')?['keepItem']), empty(body('Filter_Failed_Checks')))",
+                  "actions": {
+                    "Http_Recycle_Test_Item": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                        },
+                        "parameters": {
+                          "dataset": "@outputs('Compose_Config')?['siteUrl']",
+                          "parameters/method": "POST",
+                          "parameters/uri": "@{outputs('Compose_List_Api')}/items(@{variables('varItemId')})/recycle()",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata"
+                          }
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        },
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 4,
+                          "interval": "PT10S",
+                          "minimumInterval": "PT5S",
+                          "maximumInterval": "PT1H"
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "f77de0a5-437a-5da3-82a9-fef686e5bc2e"
+                      }
+                    },
+                    "Condition_Test_Item_Removed": {
+                      "type": "If",
+                      "expression": "@or(equals(outputs('Http_Recycle_Test_Item')?['statusCode'], 200), equals(outputs('Http_Recycle_Test_Item')?['statusCode'], 201), equals(outputs('Http_Recycle_Test_Item')?['statusCode'], 204))",
+                      "actions": {
+                        "Log_Test_Item_Removed": {
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "varLog",
+                            "value": {
+                              "step": "Clean-up",
+                              "target": "@{concat('Item ', string(variables('varItemId')))}",
+                              "status": "Info",
+                              "detail": "Test entry moved to the site recycle bin. Its ticket number is not reused."
+                            }
+                          },
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "443c6a3a-ed89-5ceb-b413-0abd4c29bff3"
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "Log_Test_Item_Not_Removed": {
+                            "type": "AppendToArrayVariable",
+                            "inputs": {
+                              "name": "varLog",
+                              "value": {
+                                "step": "Clean-up",
+                                "target": "@{concat('Item ', string(variables('varItemId')))}",
+                                "status": "Warning",
+                                "detail": "@{concat('Could not remove the test entry (deleting needs owner rights): ', coalesce(body('Http_Recycle_Test_Item')?['odata.error']?['message']?['value'], body('Http_Recycle_Test_Item')?['message'], body('Http_Recycle_Test_Item')?['error']?['message'], concat('HTTP ', string(outputs('Http_Recycle_Test_Item')?['statusCode']))), '. Delete it from the list by hand.')}"
+                              }
+                            },
+                            "runAfter": {},
+                            "metadata": {
+                              "operationMetadataId": "f6145c58-a3a6-507c-912a-9a1580c40a46"
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Http_Recycle_Test_Item": [
+                          "Succeeded",
+                          "Failed",
+                          "Skipped",
+                          "TimedOut"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "b644a351-df4c-517f-b890-7f1f15e34c17"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Log_Test_Item_Kept": {
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                          "name": "varLog",
+                          "value": {
+                            "step": "Clean-up",
+                            "target": "@{concat('Item ', string(variables('varItemId')))}",
+                            "status": "Info",
+                            "detail": "@{if(empty(body('Filter_Failed_Checks')), 'Test entry kept, as requested (Keep the test item = Yes).', 'Test entry kept for diagnosis: open it in the list and read its Flow Error column.')}"
+                          }
+                        },
+                        "runAfter": {},
+                        "metadata": {
+                          "operationMetadataId": "0aacabdc-483c-5d66-80e4-8a4f8285ed26"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Filter_Failed_Checks": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "7f28d257-b075-57b4-94f6-7c7cd7bb3c4b"
+                  }
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "51ec41f0-fb3d-572d-a0f6-97f774db3301"
+              }
+            },
+            "Scope_Wait_And_Check_Catch": {
+              "type": "Scope",
+              "actions": {
+                "Filter_Wait_And_Check_Failures": {
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@result('Scope_Wait_And_Check')",
+                    "where": "@equals(item()?['status'], 'Failed')"
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "68c065e7-2b7b-53b5-9d4e-13d2054bd732"
+                  }
+                },
+                "Log_Wait_And_Check_Unexpected": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "varLog",
+                    "value": {
+                      "step": "Smoke test",
+                      "target": "@{concat('Item ', string(variables('varItemId')))}",
+                      "status": "Failed",
+                      "detail": "@{concat('Unexpected failure - ', concat(coalesce(first(coalesce(body('Filter_Wait_And_Check_Failures'), createArray()))?['name'], 'unknown step'), ': ', coalesce(first(coalesce(body('Filter_Wait_And_Check_Failures'), createArray()))?['outputs']?['body']?['odata.error']?['message']?['value'], first(coalesce(body('Filter_Wait_And_Check_Failures'), createArray()))?['outputs']?['body']?['message'], first(coalesce(body('Filter_Wait_And_Check_Failures'), createArray()))?['outputs']?['body']?['error']?['message'], first(coalesce(body('Filter_Wait_And_Check_Failures'), createArray()))?['error']?['message'], 'see the flow run history')), '. See this run''s history for details.')}"
+                    }
+                  },
+                  "runAfter": {
+                    "Filter_Wait_And_Check_Failures": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "678e36d2-883c-5ff1-952e-d1ff9bb0af36"
+                  }
+                }
+              },
+              "runAfter": {
+                "Scope_Wait_And_Check": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "192cd2d8-f210-5a91-8d2c-51a24b72e1c2"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Condition_Can_Save": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f6c066ab-ccdf-52c2-8cd6-bd8d3f09b8c3"
+          }
+        },
+        "Compose_Stage_Outcomes": {
+          "type": "Compose",
+          "inputs": "@createArray(if(equals(actions('Condition_Config_Valid')?['status'], 'Failed'), 'Condition_Config_Valid', ''), if(equals(actions('Condition_Can_Save')?['status'], 'Failed'), 'Condition_Can_Save', ''), if(equals(actions('Condition_Entry_Saved')?['status'], 'Failed'), 'Condition_Entry_Saved', ''))",
+          "runAfter": {
+            "Condition_Entry_Saved": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a40d8eec-d34d-56b3-9eef-526dbdda4243"
+          }
+        },
+        "Filter_Failed_Stages": {
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Compose_Stage_Outcomes')",
+            "where": "@not(empty(item()))"
+          },
+          "runAfter": {
+            "Compose_Stage_Outcomes": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "0dc4ecf0-bc33-5ec8-bb05-caf570150c06"
+          }
+        },
+        "Condition_Stages_Failed": {
+          "type": "If",
+          "expression": "@not(empty(body('Filter_Failed_Stages')))",
+          "actions": {
+            "Log_Failed_Stages": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "varLog",
+                "value": {
+                  "step": "Flow run",
+                  "target": "@{join(body('Filter_Failed_Stages'), ', ')}",
+                  "status": "Failed",
+                  "detail": "This part of the run failed unexpectedly. Open this run in the flow's run history to see the failing action."
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "3fa50103-bb29-59e2-9aea-4de1b41e650d"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Filter_Failed_Stages": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f72a03db-14bf-544a-be90-83eb4abd68f2"
+          }
+        },
+        "Filter_Failed_Steps": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('varLog')",
+            "where": "@equals(item()?['status'], 'Failed')"
+          },
+          "runAfter": {
+            "Condition_Stages_Failed": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "93eb946b-31b3-5302-a29b-d64d9ab798eb"
+          }
+        },
+        "Filter_Warning_Steps": {
+          "type": "Query",
+          "inputs": {
+            "from": "@variables('varLog')",
+            "where": "@equals(item()?['status'], 'Warning')"
+          },
+          "runAfter": {
+            "Filter_Failed_Steps": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fa5b486b-f9de-578b-abe0-e4c86b7fcc1e"
+          }
+        },
+        "Select_Failed_Names": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Filter_Failed_Steps')",
+            "select": "@concat(item()?['step'], ' ', item()?['target'])"
+          },
+          "runAfter": {
+            "Filter_Warning_Steps": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "07036380-b169-5e13-b43f-c7ee9b2fcd6b"
+          }
+        },
+        "Select_Report_Rows": {
+          "type": "Select",
+          "inputs": {
+            "from": "@variables('varLog')",
+            "select": "@concat('<tr><td style=\"padding:8px;border-bottom:1px solid #EAECF0;vertical-align:top;padding-left:0;\">', replace(replace(replace(replace(replace(coalesce(item()?['step'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), '</td><td style=\"padding:8px;border-bottom:1px solid #EAECF0;vertical-align:top;\">', replace(replace(replace(replace(replace(coalesce(item()?['target'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), '</td><td style=\"padding:8px;border-bottom:1px solid #EAECF0;vertical-align:top;font-weight:600;color:', if(equals(item()?['status'], 'Failed'), '#B42318', if(equals(item()?['status'], 'Warning'), '#B54708', if(or(equals(item()?['status'], 'Skipped'), equals(item()?['status'], 'Info')), '#475467', '#067647'))), ';\">', replace(replace(replace(replace(replace(coalesce(item()?['status'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), '</td><td style=\"padding:8px;border-bottom:1px solid #EAECF0;vertical-align:top;padding-right:0;color:#344054;\">', replace(replace(replace(replace(replace(coalesce(item()?['detail'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;'), '</td></tr>')"
+          },
+          "runAfter": {
+            "Select_Failed_Names": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "0ea9c3da-9ff0-57bf-9416-aa4475aefac4"
+          }
+        },
+        "Compose_Report": {
+          "type": "Compose",
+          "inputs": {
+            "result": "@{if(not(empty(body('Filter_Failed_Steps'))), 'FAILED', if(not(empty(body('Filter_Warning_Steps'))), 'PASSED WITH WARNINGS', 'PASSED'))}",
+            "failed": "@length(body('Filter_Failed_Steps'))",
+            "warnings": "@length(body('Filter_Warning_Steps'))",
+            "site": "@{outputs('Compose_Config')?['siteUrl']}",
+            "checks": "@variables('varLog')"
+          },
+          "runAfter": {
+            "Select_Report_Rows": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "883c6b33-ec98-5baf-8a60-f98f23be89af"
+          }
+        },
+        "Compose_Report_Recipient": {
+          "type": "Compose",
+          "inputs": "@{if(contains(outputs('Compose_Config')?['adminEmail'], '@'), outputs('Compose_Config')?['adminEmail'], outputs('Compose_Config')?['teamEmail'])}",
+          "runAfter": {
+            "Compose_Report": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e0b26644-ef04-5502-a080-60cc972561d1"
+          }
+        },
+        "Condition_Send_Report": {
+          "type": "If",
+          "expression": "@contains(outputs('Compose_Report_Recipient'), '@')",
+          "actions": {
+            "Send_Report": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@{outputs('Compose_Report_Recipient')}",
+                  "emailMessage/Subject": "[@{outputs('Compose_Config')?['brandName']} Intake] Smoke test @{if(not(empty(body('Filter_Failed_Steps'))), 'FAILED', if(not(empty(body('Filter_Warning_Steps'))), 'passed with warnings', 'passed'))} - @{outputs('Compose_Config')?['siteUrl']}",
+                  "emailMessage/Body": "<div style=\"margin:0;padding:0;background:#F2F4F7;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:#F2F4F7;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" width=\"720\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:720px;max-width:720px;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:8px;font-family:'Segoe UI',Arial,sans-serif;color:#101828;\">\n  <tr>\n    <td style=\"background:@{if(not(empty(body('Filter_Failed_Steps'))), '#B42318', if(not(empty(body('Filter_Warning_Steps'))), '#B54708', '#067647'))};border-radius:8px 8px 0 0;padding:18px 28px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#FFFFFF;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Compose_Config')?['headerTitle'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')} - deployment check</td>\n  </tr>\n  <tr>\n    <td style=\"padding:24px 28px 8px 28px;\">\n      <h1 style=\"margin:0 0 8px 0;font-size:20px;line-height:28px;font-weight:600;\">@{if(not(empty(body('Filter_Failed_Steps'))), 'Smoke test FAILED', 'Smoke test passed: entries are saved, processed and emailed')}</h1>\n      <p style=\"margin:0 0 16px 0;font-size:14px;line-height:22px;color:#344054;\">@{concat(string(length(variables('varLog'))), ' checks: ', string(length(body('Filter_Failed_Steps'))), ' failed, ', string(length(body('Filter_Warning_Steps'))), ' warning(s).')}</p>\n      <p style=\"margin:0 0 16px 0;font-size:13px;line-height:20px;color:#475467;\">SharePoint site: <a href=\"@{replace(replace(replace(replace(replace(coalesce(outputs('Compose_Config')?['siteUrl'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}\" style=\"color:#155EEF;\">@{replace(replace(replace(replace(replace(coalesce(outputs('Compose_Config')?['siteUrl'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '\"', '&quot;'), '''', '&#39;')}</a></p>\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;font-size:13px;line-height:19px;\">\n        <tr>\n          <th align=\"left\" style=\"padding:8px 8px 8px 0;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;\">Step</th>\n          <th align=\"left\" style=\"padding:8px;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;\">Target</th>\n          <th align=\"left\" style=\"padding:8px;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;\">Result</th>\n          <th align=\"left\" style=\"padding:8px 0 8px 8px;border-bottom:2px solid #D0D5DD;color:#475467;font-weight:600;\">Detail</th>\n        </tr>\n        @{join(body('Select_Report_Rows'), '')}\n      </table>\n    </td>\n  </tr>\n  <tr>\n    <td style=\"padding:16px 28px 28px 28px;\">\n      <p style=\"margin:0 0 8px 0;font-size:13px;font-weight:600;color:#475467;text-transform:uppercase;letter-spacing:0.06em;\">Next steps</p>\n      <p style=\"margin:0 0 16px 0;font-size:14px;line-height:22px;color:#344054;\">@{if(not(empty(body('Filter_Failed_Steps'))), 'Read the failed checks above. Most failures are a flow that is turned off, a connection that needs to be fixed, or a missing setup step - see Documentation/Troubleshooting.md.', 'The backend works end to end. Next: build or open the app, share it with the people who will use it, and submit one request from the app.')}</p>\n      <p style=\"margin:0;font-size:12px;line-height:18px;color:#667085;\">Flow run @{workflow()?['run']?['name']} at @{utcNow('yyyy-MM-dd HH:mm:ss')} UTC. The same table is in the flow's run history (Compose_Report). See Documentation/New-Tenant-Quick-Start.md and Documentation/Troubleshooting.md.</p>\n    </td>\n  </tr>\n</table>\n</td></tr>\n</table>\n</div>\n",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                },
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 4,
+                  "interval": "PT10S",
+                  "minimumInterval": "PT5S",
+                  "maximumInterval": "PT1H"
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "1a6d4175-e2dc-526a-9e22-0cab7afc5f22"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Compose_Report_Recipient": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "dfe66cf2-1e12-58ad-80fc-5b33f5216910"
+          }
+        },
+        "Condition_Any_Failed": {
+          "type": "If",
+          "expression": "@not(empty(body('Filter_Failed_Steps')))",
+          "actions": {
+            "Terminate_Failed": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "SmoketestFailed",
+                  "message": "@{concat(string(length(body('Filter_Failed_Steps'))), ' step(s) failed: ', join(body('Select_Failed_Names'), '; '), '. See Compose_Report in this run or the emailed report.')}"
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "ba2c667d-9609-5627-b3fb-f7cd700f2a34"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Condition_Send_Report": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "899de419-c868-519f-81e7-95617bb573a7"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

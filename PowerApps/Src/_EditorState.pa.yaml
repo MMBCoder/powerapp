@@ -1,0 +1,7 @@
+EditorState:
+  ScreensOrder:
+    - scrHome
+    - scrNewRequest
+    - scrConfirmation
+    - scrMyRequests
+    - scrRequestDetails

@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="cdp_SecondaryColor">
+  <defaultvalue>#101828</defaultvalue>
+  <description default="Secondary brand colour (#RRGGBB) used for the app header band.">
+    <label description="Secondary brand colour (#RRGGBB) used for the app header band." languagecode="1033" />
+  </description>
+  <displayname default="CDP Secondary Color">
+    <label description="CDP Secondary Color" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="cdp_BrandName">
+  <defaultvalue>CDP</defaultvalue>
+  <description default="Short team brand shown in the app logo badge and in email subjects ([CDP] New Project Request ...).">
+    <label description="Short team brand shown in the app logo badge and in email subjects ([CDP] New Project Request ...)." languagecode="1033" />
+  </description>
+  <displayname default="CDP Brand Name">
+    <label description="CDP Brand Name" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

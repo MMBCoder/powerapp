@@ -1,0 +1,782 @@
+Screens:
+  scrNewRequest:
+    Properties:
+      Fill: =nfColorPage
+      LoadingSpinnerColor: =gblTheme.Primary
+      OnVisible: |-
+        =UpdateContext({locSubmitting: false, locShowErrors: false})
+    Children:
+      - conNewRoot:
+          Control: GroupContainer@1.4.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =nfColorPage
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+          Children:
+            - conNewHeader:
+                Control: GroupContainer@1.4.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =gblTheme.Secondary
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  PaddingLeft: =If(App.ActiveScreen.Size = ScreenSize.Small, 8, 16)
+                  PaddingRight: =If(App.ActiveScreen.Size = ScreenSize.Small, 12, 24)
+                Children:
+                  - icoNewBack:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Back"
+                        Color: =gblTheme.OnSecondary
+                        DisplayMode: =If(locSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                        FocusedBorderColor: =gblTheme.OnSecondary
+                        FocusedBorderThickness: =2
+                        Height: =40
+                        Icon: =Icon.ChevronLeft
+                        OnSelect: =Back()
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Tooltip: ="Back"
+                        Width: =40
+                  - imgNewLogo:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =gblBrand.BrandName & " logo"
+                        Height: =36
+                        Image: =gblTheme.LogoImage
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =App.ActiveScreen.Size > ScreenSize.Small
+                        Width: =36
+                  - lblNewAppTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblTheme.OnSecondary
+                        FillPortions: =1
+                        Font: =nfFont
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        PaddingLeft: =0
+                        Size: =15
+                        Text: =gblBrand.HeaderTitle
+            - conNewBody:
+                Control: GroupContainer@1.4.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =32
+                  PaddingLeft: =If(App.ActiveScreen.Size = ScreenSize.Small, 8, 24)
+                  PaddingRight: =If(App.ActiveScreen.Size = ScreenSize.Small, 8, 24)
+                  PaddingTop: =If(App.ActiveScreen.Size = ScreenSize.Small, 12, 28)
+                Children:
+                  - conNewCard:
+                      Control: GroupContainer@1.4.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =nfColorBorder
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.Light
+                        Fill: =nfColorCard
+                        FillPortions: =0
+                        Height: |-
+                          =Self.PaddingTop + lblNewHeading.Height + lblNewIntro.Height + conNewNameField.Height + conNewDescField.Height + conNewGoLiveField.Height + conNewAttachField.Height + conNewRequester.Height + If(conNewErrorSummary.Visible, conNewErrorSummary.Height + Self.LayoutGap, 0) + conNewActions.Height + 7 * Self.LayoutGap + Self.PaddingBottom
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =20
+                        PaddingBottom: =If(App.ActiveScreen.Size = ScreenSize.Small, 20, 32)
+                        PaddingLeft: =If(App.ActiveScreen.Size = ScreenSize.Small, 16, 32)
+                        PaddingRight: =If(App.ActiveScreen.Size = ScreenSize.Small, 16, 32)
+                        PaddingTop: =If(App.ActiveScreen.Size = ScreenSize.Small, 20, 32)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Width: =Min(Parent.Width - Parent.PaddingLeft - Parent.PaddingRight, nfFormMaxWidth)
+                      Children:
+                        - lblNewHeading:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =nfColorText
+                              Font: =nfFont
+                              FontWeight: =FontWeight.Bold
+                              PaddingLeft: =0
+                              Role: =TextRole.Heading1
+                              Size: =If(App.ActiveScreen.Size = ScreenSize.Small, 18, 22)
+                              Text: ="New project request"
+                        - lblNewIntro:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =nfColorTextSecondary
+                              Font: =nfFont
+                              PaddingLeft: =0
+                              Size: =12
+                              Text: ="Fields marked * are required. Your request is saved to SharePoint and a unique ticket number is emailed to you."
+                        - conNewNameField:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Height: =22 + 6 + 44 + 6 + 20
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                            Children:
+                              - lblNewNameLabel:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =nfColorText
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    PaddingLeft: =0
+                                    Size: =12
+                                    Text: ="Project name *"
+                              - txtNewProjectName:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    AccessibleLabel: ="Project name, required"
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderColor: =If(locShowErrors && !IsBlank(lblNewNameError.Text), nfColorError, nfColorInputBorder)
+                                    BorderThickness: =1
+                                    Color: =nfColorText
+                                    Default: =""
+                                    DisplayMode: =If(locSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =nfColorCard
+                                    FocusedBorderColor: =gblTheme.Primary
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    Height: =44
+                                    HintText: ="e.g. Customer 360 data product"
+                                    HoverBorderColor: =gblTheme.Primary
+                                    MaxLength: =nfProjectNameMaxLength
+                                    PaddingLeft: =12
+                                    RadiusBottomLeft: =nfRadius
+                                    RadiusBottomRight: =nfRadius
+                                    RadiusTopLeft: =nfRadius
+                                    RadiusTopRight: =nfRadius
+                                    Size: =13
+                              - conNewNameMeta:
+                                  Control: GroupContainer@1.4.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =20
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                  Children:
+                                    - lblNewNameError:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =nfColorError
+                                          FillPortions: =1
+                                          Font: =nfFont
+                                          Height: =20
+                                          IsErrorMessage: =true
+                                          Live: =Live.Assertive
+                                          PaddingLeft: =0
+                                          Size: =11
+                                          Text: |-
+                                            =With({v: Trim(txtNewProjectName.Text)}, If(IsBlank(v), "Enter a project name.", Len(v) > nfProjectNameMaxLength, "Use " & nfProjectNameMaxLength & " characters or fewer.", ""))
+                                          Visible: =locShowErrors && !IsBlank(Self.Text)
+                                    - lblNewNameCount:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Align: =Align.Right
+                                          Color: =nfColorTextMuted
+                                          FillPortions: =0
+                                          Font: =nfFont
+                                          Height: =20
+                                          PaddingRight: =0
+                                          Size: =11
+                                          Text: =Len(txtNewProjectName.Text) & " / " & nfProjectNameMaxLength
+                                          Width: =90
+                        - conNewDescField:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Height: =22 + 6 + lblNewDescHelp.Height + 6 + txtNewDescription.Height + 6 + 20
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                            Children:
+                              - lblNewDescLabel:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =nfColorText
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    PaddingLeft: =0
+                                    Size: =12
+                                    Text: ="Project description *"
+                              - lblNewDescHelp:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =nfColorTextSecondary
+                                    Font: =nfFont
+                                    PaddingLeft: =0
+                                    Size: =11
+                                    Text: ="Describe the project objective, the business problem, the expected deliverables, the scope of work and the expected outcome."
+                              - txtNewDescription:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    AccessibleLabel: ="Project description, required"
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderColor: =If(locShowErrors && !IsBlank(lblNewDescError.Text), nfColorError, nfColorInputBorder)
+                                    BorderThickness: =1
+                                    Color: =nfColorText
+                                    Default: =""
+                                    DisplayMode: =If(locSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                                    EnableSpellCheck: =true
+                                    Fill: =nfColorCard
+                                    FocusedBorderColor: =gblTheme.Primary
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    Height: =If(App.ActiveScreen.Size = ScreenSize.Small, 180, 220)
+                                    HintText: |-
+                                      ="Objective:" & Char(10) & "Business problem:" & Char(10) & "Expected deliverables:" & Char(10) & "Scope of work:" & Char(10) & "Expected outcome:"
+                                    HoverBorderColor: =gblTheme.Primary
+                                    MaxLength: =nfDescriptionMaxLength
+                                    Mode: =TextMode.MultiLine
+                                    PaddingLeft: =12
+                                    PaddingTop: =10
+                                    RadiusBottomLeft: =nfRadius
+                                    RadiusBottomRight: =nfRadius
+                                    RadiusTopLeft: =nfRadius
+                                    RadiusTopRight: =nfRadius
+                                    Size: =13
+                              - conNewDescMeta:
+                                  Control: GroupContainer@1.4.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =20
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                  Children:
+                                    - lblNewDescError:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =nfColorError
+                                          FillPortions: =1
+                                          Font: =nfFont
+                                          Height: =20
+                                          IsErrorMessage: =true
+                                          Live: =Live.Assertive
+                                          PaddingLeft: =0
+                                          Size: =11
+                                          Text: |-
+                                            =With({v: Trim(txtNewDescription.Text)}, If(IsBlank(v), "Describe the project.", Len(v) < nfDescriptionMinLength, "Add a little more detail (at least " & nfDescriptionMinLength & " characters) so the team can assess the request.", Len(v) > nfDescriptionMaxLength, "Shorten the description to " & nfDescriptionMaxLength & " characters or fewer.", ""))
+                                          Visible: =locShowErrors && !IsBlank(Self.Text)
+                                    - lblNewDescCount:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Align: =Align.Right
+                                          Color: =nfColorTextMuted
+                                          FillPortions: =0
+                                          Font: =nfFont
+                                          Height: =20
+                                          PaddingRight: =0
+                                          Size: =11
+                                          Text: =Len(txtNewDescription.Text) & " / " & nfDescriptionMaxLength
+                                          Width: =110
+                        - conNewGoLiveField:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Height: =22 + 6 + 44 + 6 + 20
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                            Children:
+                              - lblNewGoLiveLabel:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =nfColorText
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    PaddingLeft: =0
+                                    Size: =12
+                                    Text: ="Expected go-live date *"
+                              - dteNewGoLive:
+                                  Control: Classic/DatePicker@2.4.0
+                                  Properties:
+                                    AccessibleLabel: ="Expected go-live date, required"
+                                    BorderColor: =If(locShowErrors && !IsBlank(lblNewGoLiveError.Text), nfColorError, nfColorInputBorder)
+                                    BorderThickness: =1
+                                    Color: =nfColorText
+                                    DefaultDate: =Blank()
+                                    DisplayMode: =If(locSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =nfColorCard
+                                    FocusedBorderColor: =gblTheme.Primary
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    Format: =DateTimeFormat.ShortDate
+                                    Height: =44
+                                    IconBackground: =gblTheme.Primary
+                                    IconFill: =gblTheme.OnPrimary
+                                    InputTextPlaceholder: ="Select a date"
+                                    IsEditable: =false
+                                    PaddingLeft: =12
+                                    SelectedDateFill: =gblTheme.Primary
+                                    Size: =13
+                                    Width: =If(App.ActiveScreen.Size = ScreenSize.Small, Parent.Width, 280)
+                              - conNewGoLiveMeta:
+                                  Control: GroupContainer@1.4.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =20
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                  Children:
+                                    - lblNewGoLiveError:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =nfColorError
+                                          FillPortions: =1
+                                          Font: =nfFont
+                                          Height: =20
+                                          IsErrorMessage: =true
+                                          Live: =Live.Assertive
+                                          PaddingLeft: =0
+                                          Size: =11
+                                          Text: |-
+                                            =If(IsBlank(dteNewGoLive.SelectedDate), "Select the expected go-live date.", nfBlockPastGoLiveDates && dteNewGoLive.SelectedDate < Today(), "The go-live date can't be in the past.", "")
+                                          Visible: =locShowErrors && !IsBlank(Self.Text)
+                                    - lblNewGoLiveWarning:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =nfColorWarning
+                                          FillPortions: =1
+                                          Font: =nfFont
+                                          Height: =20
+                                          Live: =Live.Polite
+                                          PaddingLeft: =0
+                                          Size: =11
+                                          Text: |-
+                                            =If(IsBlank(dteNewGoLive.SelectedDate) || !IsBlank(lblNewGoLiveError.Text), "", dteNewGoLive.SelectedDate < Today(), "This date is in the past. Please confirm it's correct.", dteNewGoLive.SelectedDate > DateAdd(Today(), nfGoLiveFarFutureYears, TimeUnit.Years), "This date is more than " & nfGoLiveFarFutureYears & " years away. Please confirm it's correct.", "")
+                                          Visible: =!IsBlank(Self.Text) && !lblNewGoLiveError.Visible
+                        - conNewAttachField:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Height: =22 + 6 + lblNewAttachHelp.Height + 6 + frmNewRequest.Height
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =6
+                            Children:
+                              - lblNewAttachLabel:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =nfColorText
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    PaddingLeft: =0
+                                    Size: =12
+                                    Text: ="Supporting documents (optional)"
+                              - lblNewAttachHelp:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =nfColorTextSecondary
+                                    Font: =nfFont
+                                    PaddingLeft: =0
+                                    Size: =11
+                                    Text: |-
+                                      ="Business requirements, technical specifications, process or architecture documents, spreadsheets or PDFs. Up to " & nfMaxAttachments & " files, " & nfMaxAttachmentSizeMB & " MB each. You can remove a file before you submit."
+                              - frmNewRequest:
+                                  Control: Form@2.4.0
+                                  Layout: vertical
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderThickness: =0
+                                    DataSource: =CDP_Project_Intake
+                                    DefaultMode: =FormMode.New
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    Height: =crdNewAttachments.Height
+                                    NumberOfColumns: =1
+                                    OnFailure: |-
+                                      =UpdateContext({locSubmitting: false});
+                                      Trace(
+                                          "CDP intake submission failed",
+                                          TraceSeverity.Error,
+                                          {Error: Self.Error, ErrorKind: Self.ErrorKind}
+                                      );
+                                      Notify(
+                                          "We couldn't submit your request. Your entries are still here - please try again. If it keeps failing, contact " & Coalesce(gblBrand.SupportEmail, "the CDP team") & ".",
+                                          NotificationType.Error,
+                                          10000
+                                      )
+                                    OnSuccess: |-
+                                      =Set(gblLastSubmission, {Id: Self.LastSubmit.ID, Title: Self.LastSubmit.'Project Name'});
+                                      UpdateContext({locSubmitting: false, locShowErrors: false});
+                                      Reset(txtNewProjectName);
+                                      Reset(txtNewDescription);
+                                      Reset(dteNewGoLive);
+                                      ResetForm(Self);
+                                      Navigate(scrConfirmation, ScreenTransition.Fade)
+                                    SnapToColumns: =true
+                                  Children:
+                                    - crdNewTitle:
+                                        Control: TypedDataCard@1.0.5
+                                        Variant: textualEditCard
+                                        Properties:
+                                          DataField: ="Title"
+                                          Default: =ThisItem.'Project Name'
+                                          DisplayName: ="Project Name"
+                                          Required: =true
+                                          Update: =Trim(txtNewProjectName.Text)
+                                          Visible: =false
+                                          Width: =Parent.Width
+                                    - crdNewDescription:
+                                        Control: TypedDataCard@1.0.5
+                                        Variant: textualMultiLineEditCard
+                                        Properties:
+                                          DataField: ="Description"
+                                          Default: =ThisItem.'Project Description'
+                                          DisplayName: ="Project Description"
+                                          Required: =true
+                                          Update: =Trim(txtNewDescription.Text)
+                                          Visible: =false
+                                          Width: =Parent.Width
+                                    - crdNewGoLive:
+                                        Control: TypedDataCard@1.0.5
+                                        Variant: dateEditCard
+                                        Properties:
+                                          DataField: ="ExpectedGoLiveDate"
+                                          Default: =ThisItem.'Expected Go-Live Date'
+                                          DisplayName: ="Expected Go-Live Date"
+                                          Required: =true
+                                          Update: =dteNewGoLive.SelectedDate
+                                          Visible: =false
+                                          Width: =Parent.Width
+                                    - crdNewRequesterEmail:
+                                        Control: TypedDataCard@1.0.5
+                                        Variant: textualEditCard
+                                        Properties:
+                                          DataField: ="RequesterEmail"
+                                          Default: =ThisItem.'Requester Email'
+                                          DisplayName: ="Requester Email"
+                                          Required: =true
+                                          Update: =gblUser.Email
+                                          Visible: =false
+                                          Width: =Parent.Width
+                                    - crdNewSubmissionDate:
+                                        Control: TypedDataCard@1.0.5
+                                        Variant: dateEditCard
+                                        Properties:
+                                          DataField: ="SubmissionDate"
+                                          Default: =ThisItem.'Submission Date'
+                                          DisplayName: ="Submission Date"
+                                          Required: =true
+                                          Update: =Now()
+                                          Visible: =false
+                                          Width: =Parent.Width
+                                    - crdNewAttachments:
+                                        Control: TypedDataCard@1.0.5
+                                        Variant: attachmentsEditCard
+                                        Properties:
+                                          BorderStyle: =BorderStyle.None
+                                          DataField: ="{Attachments}"
+                                          Default: =ThisItem.Attachments
+                                          DisplayMode: =If(locSubmitting, DisplayMode.Disabled, Parent.DisplayMode)
+                                          DisplayName: ="Attachments"
+                                          Fill: =RGBA(0, 0, 0, 0)
+                                          Height: =If(App.ActiveScreen.Size = ScreenSize.Small, 200, 220)
+                                          Required: =false
+                                          Update: =attNewAttachments.Attachments
+                                          Width: =Parent.Width
+                                          X: =0
+                                          Y: =0
+                                        Children:
+                                          - attNewAttachments:
+                                              Control: Attachments@2.3.0
+                                              Properties:
+                                                AccessibleLabel: ="Supporting documents. Attach files or drop them here."
+                                                AddAttachmentText: ="Attach files"
+                                                AddedItemColor: =nfColorText
+                                                AddedItemFill: =gblTheme.PrimarySoft
+                                                BorderColor: =nfColorInputBorder
+                                                BorderStyle: =BorderStyle.Dashed
+                                                BorderThickness: =1
+                                                Color: =gblTheme.Primary
+                                                DisplayMode: =Parent.DisplayMode
+                                                DropTargetBackgroundColor: =ColorFade(gblTheme.Primary, 85%)
+                                                DropTargetBorderColor: =gblTheme.Primary
+                                                Fill: =nfColorSurfaceSubtle
+                                                Font: =nfFont
+                                                Height: =Parent.Height - 24
+                                                IsInDataCard: =true
+                                                ItemColor: =nfColorText
+                                                ItemErrorColor: =Color.White
+                                                ItemErrorFill: =nfColorError
+                                                ItemFill: =nfColorCard
+                                                ItemHoverFill: =nfColorBorder
+                                                Items: =Parent.Default
+                                                MaxAttachments: =nfMaxAttachments
+                                                MaxAttachmentSize: =nfMaxAttachmentSizeMB
+                                                MaxAttachmentsText: ="Maximum of " & nfMaxAttachments & " files reached"
+                                                NoAttachmentsColor: =nfColorTextMuted
+                                                NoAttachmentsText: ="No files attached yet"
+                                                Size: =12
+                                                Tooltip: ="Attach supporting documents"
+                                                Width: =Parent.Width
+                                                X: =0
+                                                Y: =0
+                                          - lblNewAttachCardError:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                Color: =nfColorError
+                                                Font: =nfFont
+                                                Height: =20
+                                                IsErrorMessage: =true
+                                                Live: =Live.Assertive
+                                                PaddingLeft: =0
+                                                Size: =11
+                                                Text: =Parent.Error
+                                                Visible: =!IsBlank(Parent.Error)
+                                                Width: =Parent.Width
+                                                X: =0
+                                                Y: =Parent.Height - 20
+                        - conNewRequester:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =nfColorSurfaceSubtle
+                              FillPortions: =0
+                              Height: =Max(56, lblNewRequesterText.Height + 24)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =12
+                              PaddingLeft: =16
+                              PaddingRight: =16
+                              RadiusBottomLeft: =nfRadius
+                              RadiusBottomRight: =nfRadius
+                              RadiusTopLeft: =nfRadius
+                              RadiusTopRight: =nfRadius
+                            Children:
+                              - icoNewRequester:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    AccessibleLabel: ="Requester"
+                                    Color: =nfColorTextSecondary
+                                    Height: =22
+                                    Icon: =Icon.Person
+                                    Width: =22
+                              - lblNewRequesterText:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =nfColorTextSecondary
+                                    FillPortions: =1
+                                    Font: =nfFont
+                                    Size: =12
+                                    Text: |-
+                                      ="Requested by " & gblUser.FullName & "  ·  " & gblUser.Email & Char(10) & "Taken from your Microsoft 365 sign-in; it can't be changed here."
+                        - conNewErrorSummary:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderColor: =nfColorError
+                              BorderThickness: =1
+                              Fill: =nfColorErrorSurface
+                              FillPortions: =0
+                              Height: =Max(48, lblNewErrorSummary.Height + 20)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =10
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              RadiusBottomLeft: =nfRadius
+                              RadiusBottomRight: =nfRadius
+                              RadiusTopLeft: =nfRadius
+                              RadiusTopRight: =nfRadius
+                              Visible: =locShowErrors && Or(!IsBlank(lblNewNameError.Text), !IsBlank(lblNewDescError.Text), !IsBlank(lblNewGoLiveError.Text))
+                            Children:
+                              - icoNewErrorSummary:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    AccessibleLabel: ="Error"
+                                    Color: =nfColorError
+                                    Height: =20
+                                    Icon: =Icon.Warning
+                                    Width: =20
+                              - lblNewErrorSummary:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =nfColorError
+                                    FillPortions: =1
+                                    Font: =nfFont
+                                    Live: =Live.Assertive
+                                    Size: =12
+                                    Text: ="Please complete the highlighted fields before submitting."
+                        - conNewActions:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Height: =If(App.ActiveScreen.Size = ScreenSize.Small, 100, 44)
+                              LayoutDirection: =If(App.ActiveScreen.Size = ScreenSize.Small, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                              LayoutGap: =12
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                            Children:
+                              - btnNewCancel:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =nfColorInputBorder
+                                    BorderThickness: =1
+                                    Color: =nfColorText
+                                    DisplayMode: =If(locSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =nfColorCard
+                                    FocusedBorderColor: =gblTheme.Primary
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =44
+                                    HoverColor: =nfColorText
+                                    HoverFill: =nfColorSurfaceSubtle
+                                    OnSelect: =Back()
+                                    PressedFill: =nfColorBorder
+                                    RadiusBottomLeft: =nfRadius
+                                    RadiusBottomRight: =nfRadius
+                                    RadiusTopLeft: =nfRadius
+                                    RadiusTopRight: =nfRadius
+                                    Size: =13
+                                    Text: ="Cancel"
+                                    Width: =If(App.ActiveScreen.Size = ScreenSize.Small, Parent.Width, 140)
+                              - btnNewSubmit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Color: =gblTheme.OnPrimary
+                                    DisabledColor: =gblTheme.OnPrimary
+                                    DisabledFill: =ColorFade(gblTheme.Primary, 40%)
+                                    DisplayMode: =If(locSubmitting || gblAccessError, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =gblTheme.Primary
+                                    FocusedBorderColor: =nfColorText
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =44
+                                    HoverColor: =gblTheme.OnPrimary
+                                    HoverFill: =gblTheme.PrimaryHover
+                                    OnSelect: |-
+                                      =// Guard against double clicks: the button is also disabled while locSubmitting is true.
+                                      If(
+                                          !locSubmitting,
+                                          UpdateContext({locShowErrors: true});
+                                          If(
+                                              Or(!IsBlank(lblNewNameError.Text), !IsBlank(lblNewDescError.Text), !IsBlank(lblNewGoLiveError.Text)),
+                                              Notify("Please complete the highlighted fields before submitting.", NotificationType.Error, 6000);
+                                              If(
+                                                  !IsBlank(lblNewNameError.Text), SetFocus(txtNewProjectName),
+                                                  !IsBlank(lblNewDescError.Text), SetFocus(txtNewDescription),
+                                                  SetFocus(dteNewGoLive)
+                                              ),
+                                              UpdateContext({locSubmitting: true});
+                                              SubmitForm(frmNewRequest)
+                                          )
+                                      )
+                                    PressedFill: =gblTheme.PrimaryPressed
+                                    RadiusBottomLeft: =nfRadius
+                                    RadiusBottomRight: =nfRadius
+                                    RadiusTopLeft: =nfRadius
+                                    RadiusTopRight: =nfRadius
+                                    Size: =13
+                                    Text: =If(locSubmitting, "Submitting...", "Submit Project Request")
+                                    Width: =If(App.ActiveScreen.Size = ScreenSize.Small, Parent.Width, 220)
+      - conNewSubmitting:
+          Control: GroupContainer@1.4.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(16, 24, 40, 0.45)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Visible: =locSubmitting
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+          Children:
+            - conNewSubmittingCard:
+                Control: GroupContainer@1.4.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.Bold
+                  Fill: =nfColorCard
+                  FillPortions: =0
+                  Height: =168
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =14
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Width: =Min(320, Parent.Width - 32)
+                Children:
+                  - imgNewSpinner:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: ="Submitting"
+                        Height: =48
+                        Image: =gblTheme.SpinnerImage
+                        Width: =48
+                  - lblNewSubmittingText:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =nfColorText
+                        Font: =nfFont
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        Live: =Live.Polite
+                        Size: =13
+                        Text: ="Submitting your request..."
+                  - lblNewSubmittingHint:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =nfColorTextSecondary
+                        Font: =nfFont
+                        Height: =20
+                        Size: =11
+                        Text: ="Uploading attachments can take a moment."

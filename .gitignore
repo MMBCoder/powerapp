@@ -1,0 +1,18 @@
+# Build output (regenerate with build.ps1)
+/build/
+
+# Test run artefacts (keep the committed Local-Validation-Report.md)
+/Tests/Results/*
+!/Tests/Results/Local-Validation-Report.md
+!/Tests/Results/Tenant-Import-Validation.md
+!/Tests/Results/README.md
+
+# Real production configuration - copy Production.Template.json to Production.json locally
+/Configuration/Production.json
+
+# Python / editor noise
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.user

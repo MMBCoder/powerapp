@@ -1,0 +1,10 @@
+# Normalise text files; keep binaries untouched.
+* text=auto
+*.zip binary
+*.msapp binary
+*.png binary
+*.svg text
+
+# SolutionPackager source is CRLF; keep it CRLF on every OS so
+# `python tools/build_solution.py --check` compares bytes correctly after a clone.
+Solution/src/** text eol=crlf

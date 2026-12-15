@@ -1,0 +1,5 @@
+# Python packages used by the offline validators in tools/ (Python 3.10+).
+PyYAML>=6.0
+jsonschema>=4.20
+# Windows Python has no IANA time zone database; tools/wdl.py needs it for convertTimeZone().
+tzdata>=2024.1

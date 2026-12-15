@@ -1,0 +1,524 @@
+Screens:
+  scrHome:
+    Properties:
+      Fill: =nfColorPage
+      LoadingSpinnerColor: =gblTheme.Primary
+    Children:
+      - conHomeRoot:
+          Control: GroupContainer@1.4.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =nfColorPage
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+          Children:
+            - conHomeHeader:
+                Control: GroupContainer@1.4.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =gblTheme.Secondary
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  PaddingLeft: =If(App.ActiveScreen.Size = ScreenSize.Small, 12, 24)
+                  PaddingRight: =If(App.ActiveScreen.Size = ScreenSize.Small, 12, 24)
+                Children:
+                  - imgHomeLogo:
+                      Control: Image@2.2.3
+                      Properties:
+                        AccessibleLabel: =gblBrand.BrandName & " logo"
+                        Height: =40
+                        Image: =gblTheme.LogoImage
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Width: =40
+                  - conHomeTitles:
+                      Control: GroupContainer@1.4.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =1
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinWidth: =120
+                      Children:
+                        - lblHomeAppTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =gblTheme.OnSecondary
+                              Font: =nfFont
+                              FontWeight: =FontWeight.Semibold
+                              Height: =24
+                              PaddingLeft: =0
+                              Role: =TextRole.Heading1
+                              Size: =15
+                              Text: =gblBrand.HeaderTitle
+                        - lblHomeSubtitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =gblTheme.OnSecondaryMuted
+                              Font: =nfFont
+                              Height: =18
+                              PaddingLeft: =0
+                              Size: =11
+                              Text: =gblBrand.Subtitle
+                              Visible: =App.ActiveScreen.Size > ScreenSize.Small
+                  - conHomeUserChip:
+                      Control: GroupContainer@1.4.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        Width: =If(App.ActiveScreen.Size = ScreenSize.Small, 36, 260)
+                      Children:
+                        - lblHomeUserName:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =gblTheme.OnSecondary
+                              FillPortions: =1
+                              Font: =nfFont
+                              Height: =36
+                              Size: =12
+                              Text: =gblUser.FullName
+                              Visible: =App.ActiveScreen.Size > ScreenSize.Small
+                        - conHomeInitials:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              Fill: =gblTheme.PrimarySoft
+                              FillPortions: =0
+                              Height: =34
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              RadiusBottomLeft: =17
+                              RadiusBottomRight: =17
+                              RadiusTopLeft: =17
+                              RadiusTopRight: =17
+                              Width: =34
+                            Children:
+                              - lblHomeInitials:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =gblTheme.Primary
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =34
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Size: =12
+                                    Text: =gblUser.Initials
+                                    Tooltip: =gblUser.FullName & " (" & gblUser.Email & ")"
+                                    Width: =34
+            - conHomeBody:
+                Control: GroupContainer@1.4.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =20
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =32
+                  PaddingLeft: =If(App.ActiveScreen.Size = ScreenSize.Small, 12, 24)
+                  PaddingRight: =If(App.ActiveScreen.Size = ScreenSize.Small, 12, 24)
+                  PaddingTop: =If(App.ActiveScreen.Size = ScreenSize.Small, 16, 32)
+                Children:
+                  - conHomeAccessBanner:
+                      Control: GroupContainer@1.4.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =nfColorError
+                        BorderThickness: =1
+                        Fill: =nfColorErrorSurface
+                        FillPortions: =0
+                        Height: =Max(56, lblHomeAccessText.Height + 24)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        RadiusBottomLeft: =nfRadius
+                        RadiusBottomRight: =nfRadius
+                        RadiusTopLeft: =nfRadius
+                        RadiusTopRight: =nfRadius
+                        Visible: =gblAccessError
+                        Width: =Min(Parent.Width - Parent.PaddingLeft - Parent.PaddingRight, nfContentMaxWidth)
+                      Children:
+                        - icoHomeAccessWarning:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Warning"
+                              Color: =nfColorError
+                              Height: =24
+                              Icon: =Icon.Warning
+                              Width: =24
+                        - lblHomeAccessText:
+                            Control: Label@2.5.1
+                            Properties:
+                              AutoHeight: =true
+                              Color: =nfColorError
+                              FillPortions: =1
+                              Font: =nfFont
+                              Live: =Live.Polite
+                              Size: =12
+                              Text: |-
+                                ="You don't currently have access to the CDP request list, so you can't submit or view requests. Ask " & Coalesce(gblBrand.SupportEmail, "the CDP team") & " to add you to the CDP Intake Requesters group."
+                  - conHomeHero:
+                      Control: GroupContainer@1.4.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =nfColorBorder
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.Light
+                        Fill: =nfColorCard
+                        FillPortions: =0
+                        Height: =Self.PaddingTop + lblHomeWelcomeTitle.Height + 12 + lblHomeWelcomeText.Height + 24 + conHomeActions.Height + Self.PaddingBottom
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        PaddingBottom: =If(App.ActiveScreen.Size = ScreenSize.Small, 20, 32)
+                        PaddingLeft: =If(App.ActiveScreen.Size = ScreenSize.Small, 20, 32)
+                        PaddingRight: =If(App.ActiveScreen.Size = ScreenSize.Small, 20, 32)
+                        PaddingTop: =If(App.ActiveScreen.Size = ScreenSize.Small, 20, 32)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Width: =Min(Parent.Width - Parent.PaddingLeft - Parent.PaddingRight, nfContentMaxWidth)
+                      Children:
+                        - lblHomeWelcomeTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =nfColorText
+                              Font: =nfFont
+                              FontWeight: =FontWeight.Bold
+                              PaddingLeft: =0
+                              Role: =TextRole.Heading2
+                              Size: =If(App.ActiveScreen.Size = ScreenSize.Small, 18, 24)
+                              Text: ="Welcome to " & gblBrand.HeaderTitle
+                        - lblHomeWelcomeText:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =nfColorTextSecondary
+                              Font: =nfFont
+                              LineHeight: =1.5
+                              PaddingLeft: =0
+                              Size: =13
+                              Text: |-
+                                ="Use this application to submit new project requests to the " & gblBrand.BrandName & " team. Provide the project details, the expected go-live date and any relevant supporting documents. You'll receive a unique ticket number to track your request."
+                        - conHomeActions:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
+                              Height: =If(App.ActiveScreen.Size = ScreenSize.Small, 100, 44)
+                              LayoutDirection: =If(App.ActiveScreen.Size = ScreenSize.Small, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                              LayoutGap: =12
+                            Children:
+                              - btnHomeNewRequest:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Color: =gblTheme.OnPrimary
+                                    DisplayMode: =If(gblAccessError, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =gblTheme.Primary
+                                    FocusedBorderColor: =nfColorText
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =44
+                                    HoverColor: =gblTheme.OnPrimary
+                                    HoverFill: =gblTheme.PrimaryHover
+                                    OnSelect: =Navigate(scrNewRequest, ScreenTransition.Fade)
+                                    PressedFill: =gblTheme.PrimaryPressed
+                                    RadiusBottomLeft: =nfRadius
+                                    RadiusBottomRight: =nfRadius
+                                    RadiusTopLeft: =nfRadius
+                                    RadiusTopRight: =nfRadius
+                                    Size: =13
+                                    Text: ="+  New Project Request"
+                                    Tooltip: ="Submit a new project request to the CDP team"
+                                    Width: =If(App.ActiveScreen.Size = ScreenSize.Small, Parent.Width, 230)
+                              - btnHomeMyRequests:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =nfColorInputBorder
+                                    BorderThickness: =1
+                                    Color: =nfColorText
+                                    DisplayMode: =If(gblAccessError, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =nfColorCard
+                                    FocusedBorderColor: =gblTheme.Primary
+                                    FocusedBorderThickness: =2
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =44
+                                    HoverColor: =nfColorText
+                                    HoverFill: =nfColorSurfaceSubtle
+                                    OnSelect: =Navigate(scrMyRequests, ScreenTransition.Fade)
+                                    PressedFill: =nfColorBorder
+                                    RadiusBottomLeft: =nfRadius
+                                    RadiusBottomRight: =nfRadius
+                                    RadiusTopLeft: =nfRadius
+                                    RadiusTopRight: =nfRadius
+                                    Size: =13
+                                    Text: ="My Submitted Requests"
+                                    Tooltip: ="View the requests you have submitted and their status"
+                                    Width: =If(App.ActiveScreen.Size = ScreenSize.Small, Parent.Width, 230)
+                  - conHomeInfoRow:
+                      Control: GroupContainer@1.4.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =If(App.ActiveScreen.Size <= ScreenSize.Medium, conHomeProfileCard.Height + 20 + conHomeStepsCard.Height, Max(conHomeProfileCard.Height, conHomeStepsCard.Height))
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =If(App.ActiveScreen.Size <= ScreenSize.Medium, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                        LayoutGap: =20
+                        Width: =Min(Parent.Width - Parent.PaddingLeft - Parent.PaddingRight, nfContentMaxWidth)
+                      Children:
+                        - conHomeProfileCard:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =nfColorBorder
+                              BorderThickness: =1
+                              Fill: =nfColorCard
+                              FillPortions: =If(App.ActiveScreen.Size <= ScreenSize.Medium, 0, 2)
+                              Height: =24 + lblHomeProfileHeading.Height + 16 + 64 + 16 + lblHomeProfileNote.Height + 24
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =16
+                              PaddingBottom: =24
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                              PaddingTop: =24
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                            Children:
+                              - lblHomeProfileHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =nfColorTextSecondary
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    PaddingLeft: =0
+                                    Role: =TextRole.Heading3
+                                    Size: =11
+                                    Text: ="SIGNED IN AS"
+                              - conHomeProfileRow:
+                                  Control: GroupContainer@1.4.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =64
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =16
+                                  Children:
+                                    - conHomeAvatar:
+                                        Control: GroupContainer@1.4.0
+                                        Variant: ManualLayout
+                                        Properties:
+                                          Fill: =gblTheme.PrimarySoft
+                                          FillPortions: =0
+                                          Height: =56
+                                          RadiusBottomLeft: =28
+                                          RadiusBottomRight: =28
+                                          RadiusTopLeft: =28
+                                          RadiusTopRight: =28
+                                          Width: =56
+                                        Children:
+                                          - lblHomeAvatarInitials:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                Align: =Align.Center
+                                                Color: =gblTheme.Primary
+                                                Font: =nfFont
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =56
+                                                Size: =16
+                                                Text: =gblUser.Initials
+                                                Width: =56
+                                                X: =0
+                                                Y: =0
+                                          - imgHomeProfilePhoto:
+                                              Control: Image@2.2.3
+                                              Properties:
+                                                AccessibleLabel: ="Profile photo of " & gblUser.FullName
+                                                Height: =56
+                                                Image: =gblUser.Image
+                                                ImagePosition: =ImagePosition.Fill
+                                                RadiusBottomLeft: =28
+                                                RadiusBottomRight: =28
+                                                RadiusTopLeft: =28
+                                                RadiusTopRight: =28
+                                                Width: =56
+                                                X: =0
+                                                Y: =0
+                                    - conHomeProfileText:
+                                        Control: GroupContainer@1.4.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          FillPortions: =1
+                                          Height: =52
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutJustifyContent: =LayoutJustifyContent.Center
+                                        Children:
+                                          - lblHomeProfileName:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =nfColorText
+                                                Font: =nfFont
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =26
+                                                PaddingLeft: =0
+                                                Size: =14
+                                                Text: =gblUser.FullName
+                                          - lblHomeProfileEmail:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                Color: =nfColorTextSecondary
+                                                Font: =nfFont
+                                                Height: =22
+                                                PaddingLeft: =0
+                                                Size: =12
+                                                Text: =gblUser.Email
+                              - lblHomeProfileNote:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    Color: =nfColorTextMuted
+                                    Font: =nfFont
+                                    PaddingLeft: =0
+                                    Size: =11
+                                    Text: ="Your Microsoft 365 identity is attached to every request you submit. Only you and the CDP team can see your requests."
+                        - conHomeStepsCard:
+                            Control: GroupContainer@1.4.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =nfColorBorder
+                              BorderThickness: =1
+                              Fill: =nfColorCard
+                              FillPortions: =If(App.ActiveScreen.Size <= ScreenSize.Medium, 0, 3)
+                              Height: =24 + lblHomeStepsHeading.Height + 12 + galHomeSteps.Height + 24
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =12
+                              PaddingBottom: =24
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                              PaddingTop: =24
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                            Children:
+                              - lblHomeStepsHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =nfColorTextSecondary
+                                    Font: =nfFont
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    PaddingLeft: =0
+                                    Role: =TextRole.Heading3
+                                    Size: =11
+                                    Text: ="HOW IT WORKS"
+                              - galHomeSteps:
+                                  Control: Gallery@2.15.0
+                                  Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                                  Properties:
+                                    AccessibleLabel: ="How it works"
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =CountRows(nfHowItWorks) * Self.TemplateSize
+                                    Items: =nfHowItWorks
+                                    Layout: =Layout.Vertical
+                                    ShowScrollbar: =false
+                                    TemplatePadding: =0
+                                    TemplateSize: =58
+                                  Children:
+                                    - btnHomeStepNumber:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          Color: =gblTheme.Primary
+                                          DisplayMode: =DisplayMode.View
+                                          Fill: =gblTheme.PrimarySoft
+                                          Font: =nfFont
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =30
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          RadiusBottomLeft: =15
+                                          RadiusBottomRight: =15
+                                          RadiusTopLeft: =15
+                                          RadiusTopRight: =15
+                                          Size: =11
+                                          TabIndex: =-1
+                                          Text: =ThisItem.Step
+                                          Width: =30
+                                          X: =0
+                                          Y: =4
+                                    - lblHomeStepTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =nfColorText
+                                          Font: =nfFont
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =22
+                                          PaddingLeft: =0
+                                          Size: =12
+                                          Text: =ThisItem.Title
+                                          Width: =Parent.TemplateWidth - 44
+                                          X: =44
+                                          Y: =2
+                                    - lblHomeStepDetail:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =nfColorTextSecondary
+                                          Font: =nfFont
+                                          Height: =30
+                                          PaddingLeft: =0
+                                          Size: =11
+                                          Text: =ThisItem.Detail
+                                          VerticalAlign: =VerticalAlign.Top
+                                          Width: =Parent.TemplateWidth - 44
+                                          X: =44
+                                          Y: =24
+                  - lblHomeSupport:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        AutoHeight: =true
+                        Color: =nfColorTextMuted
+                        FillPortions: =0
+                        Font: =nfFont
+                        Size: =11
+                        Text: ="Need help? Contact " & gblBrand.SupportEmail
+                        Visible: =!IsBlank(gblBrand.SupportEmail)
+                        Width: =Min(Parent.Width - Parent.PaddingLeft - Parent.PaddingRight, nfContentMaxWidth)

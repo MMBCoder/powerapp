@@ -1,0 +1,10 @@
+Create a blank screen named scrNewRequest, then set these screen properties (property, then formula):
+
+Fill:
+nfColorPage
+
+LoadingSpinnerColor:
+gblTheme.Primary
+
+OnVisible:
+UpdateContext({locSubmitting: false, locShowErrors: false})

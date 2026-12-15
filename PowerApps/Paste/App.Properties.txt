@@ -1,0 +1,7 @@
+Set these App properties (property: formula):
+
+StartScreen: =scrHome
+MinScreenHeight: =560
+MinScreenWidth: =320
+SizeBreakpoints: =[600, 900, 1200]
+BackEnabled: =true

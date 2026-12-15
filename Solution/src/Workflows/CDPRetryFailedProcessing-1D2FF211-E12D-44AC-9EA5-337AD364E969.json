@@ -1,0 +1,371 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cdp_CDPIntakeSharePoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "CDP SharePoint Site URL (cdp_SharePointSiteUrl)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SharePointSiteUrl"
+          }
+        },
+        "CDP SharePoint List Name (cdp_SharePointListName)": {
+          "defaultValue": "",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cdp_SharePointListName"
+          }
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 30
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "0c2b8f4e-1f2a-4d0e-9d3a-7b1e6a9c5d21"
+          }
+        }
+      },
+      "actions": {
+        "Compose_List_Api": {
+          "type": "Compose",
+          "inputs": "@{if(and(equals(length(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), ''))), 36), equals(length(split(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), '-')), 5)), concat('_api/web/lists(guid''', trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), ''')'), concat('_api/web/lists/GetByTitle(''', encodeUriComponent(replace(trim(coalesce(parameters('CDP SharePoint List Name (cdp_SharePointListName)'), '')), '''', '''''')), ''')'))}",
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "6a551977-41a4-5026-8fdd-8c245ec2b05b"
+          }
+        },
+        "Compose_Cutoff": {
+          "type": "Compose",
+          "inputs": "@{formatDateTime(addMinutes(utcNow(), -20), 'yyyy-MM-ddTHH:mm:ssZ')}",
+          "runAfter": {
+            "Compose_List_Api": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "dc2b7968-0df5-5d89-bc4c-53f5d1b00b1b"
+          }
+        },
+        "Http_Query_Failed": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+              "parameters/method": "GET",
+              "parameters/uri": "@{outputs('Compose_List_Api')}/items?$select=Id,ProcessingAttempts&$top=50&$orderby=Id&$filter=@{encodeUriComponent('FlowProcessingStatus eq ''Failed''')}",
+              "parameters/headers": {
+                "Accept": "application/json;odata=nometadata",
+                "Content-Type": "application/json;odata=nometadata"
+              }
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 4,
+              "interval": "PT10S",
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1H"
+            }
+          },
+          "runAfter": {
+            "Compose_Cutoff": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "943d9834-e9d4-528e-ae8d-44c3f44c478a"
+          }
+        },
+        "Http_Query_Stale_Pending": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+              "parameters/method": "GET",
+              "parameters/uri": "@{outputs('Compose_List_Api')}/items?$select=Id,ProcessingAttempts&$top=50&$orderby=Id&$filter=@{encodeUriComponent(concat('FlowProcessingStatus eq ''Pending'' and Created lt datetime''', outputs('Compose_Cutoff'), ''''))}",
+              "parameters/headers": {
+                "Accept": "application/json;odata=nometadata",
+                "Content-Type": "application/json;odata=nometadata"
+              }
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 4,
+              "interval": "PT10S",
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1H"
+            }
+          },
+          "runAfter": {
+            "Http_Query_Failed": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "926150f8-b98c-5e91-9ac2-0e17b5bb983e"
+          }
+        },
+        "Http_Query_Notification_Failed": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+              "parameters/method": "GET",
+              "parameters/uri": "@{outputs('Compose_List_Api')}/items?$select=Id,ProcessingAttempts&$top=50&$orderby=Id&$filter=@{encodeUriComponent('NotificationStatus eq ''Failed''')}",
+              "parameters/headers": {
+                "Accept": "application/json;odata=nometadata",
+                "Content-Type": "application/json;odata=nometadata"
+              }
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 4,
+              "interval": "PT10S",
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1H"
+            }
+          },
+          "runAfter": {
+            "Http_Query_Stale_Pending": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9357adc6-a0d2-51c6-80a2-5fe08e29087f"
+          }
+        },
+        "Http_Query_Security_Failed": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+              "parameters/method": "GET",
+              "parameters/uri": "@{outputs('Compose_List_Api')}/items?$select=Id,ProcessingAttempts&$top=50&$orderby=Id&$filter=@{encodeUriComponent('ItemSecurityStatus eq ''Failed''')}",
+              "parameters/headers": {
+                "Accept": "application/json;odata=nometadata",
+                "Content-Type": "application/json;odata=nometadata"
+              }
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 4,
+              "interval": "PT10S",
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1H"
+            }
+          },
+          "runAfter": {
+            "Http_Query_Notification_Failed": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2c0e973d-fc89-520d-9da8-1e9cefabc0e5"
+          }
+        },
+        "Http_Query_Security_Pending": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "HttpRequest",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "@trim(coalesce(parameters('CDP SharePoint Site URL (cdp_SharePointSiteUrl)'), ''))",
+              "parameters/method": "GET",
+              "parameters/uri": "@{outputs('Compose_List_Api')}/items?$select=Id,ProcessingAttempts&$top=50&$orderby=Id&$filter=@{encodeUriComponent(concat('ItemSecurityStatus eq ''Pending'' and FlowProcessingStatus eq ''Processed'' and Created lt datetime''', outputs('Compose_Cutoff'), ''''))}",
+              "parameters/headers": {
+                "Accept": "application/json;odata=nometadata",
+                "Content-Type": "application/json;odata=nometadata"
+              }
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 4,
+              "interval": "PT10S",
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1H"
+            }
+          },
+          "runAfter": {
+            "Http_Query_Security_Failed": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e53c4943-6fcc-518b-881c-f957c18f78ab"
+          }
+        },
+        "Compose_All_Candidates": {
+          "type": "Compose",
+          "inputs": "@union(coalesce(body('Http_Query_Failed')?['value'], createArray()), coalesce(body('Http_Query_Stale_Pending')?['value'], createArray()), coalesce(body('Http_Query_Notification_Failed')?['value'], createArray()), coalesce(body('Http_Query_Security_Failed')?['value'], createArray()), coalesce(body('Http_Query_Security_Pending')?['value'], createArray()))",
+          "runAfter": {
+            "Http_Query_Security_Pending": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4cc804d3-2753-5e68-a930-c830fa7bc2b8"
+          }
+        },
+        "Filter_Below_Max_Attempts": {
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Compose_All_Candidates')",
+            "where": "@less(coalesce(item()?['ProcessingAttempts'], 0), 5)"
+          },
+          "runAfter": {
+            "Compose_All_Candidates": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "3ee39cd5-5190-585d-b2f9-97af859944cb"
+          }
+        },
+        "Select_Item_Ids": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Filter_Below_Max_Attempts')",
+            "select": "@item()?['Id']"
+          },
+          "runAfter": {
+            "Filter_Below_Max_Attempts": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a827ca94-9f67-5977-a4ce-4a094713662e"
+          }
+        },
+        "Compose_Unique_Ids": {
+          "type": "Compose",
+          "inputs": "@union(body('Select_Item_Ids'), createArray())",
+          "runAfter": {
+            "Select_Item_Ids": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4238b855-da37-5dc1-80ab-1f9eadcdf3ed"
+          }
+        },
+        "For_Each_Candidate": {
+          "type": "Foreach",
+          "foreach": "@outputs('Compose_Unique_Ids')",
+          "actions": {
+            "Run_Core_Processing_Retry": {
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "02d1e4cb-8a3d-4d93-8235-539f59fe6d10"
+                },
+                "body": {
+                  "number": "@items('For_Each_Candidate')",
+                  "text": "Retry"
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "63c2bc77-313e-5868-bf66-d976457c882a"
+              }
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "runAfter": {
+            "Compose_Unique_Ids": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "483944b6-ecd7-5e35-921e-d4d7e2f8acc0"
+          }
+        },
+        "Compose_Run_Summary": {
+          "type": "Compose",
+          "inputs": {
+            "failed": "@length(coalesce(body('Http_Query_Failed')?['value'], createArray()))",
+            "stale_pending": "@length(coalesce(body('Http_Query_Stale_Pending')?['value'], createArray()))",
+            "notification_failed": "@length(coalesce(body('Http_Query_Notification_Failed')?['value'], createArray()))",
+            "security_failed": "@length(coalesce(body('Http_Query_Security_Failed')?['value'], createArray()))",
+            "security_pending": "@length(coalesce(body('Http_Query_Security_Pending')?['value'], createArray()))",
+            "retried": "@length(outputs('Compose_Unique_Ids'))",
+            "skippedAtMaxAttempts": "@sub(length(outputs('Compose_All_Candidates')), length(body('Filter_Below_Max_Attempts')))"
+          },
+          "runAfter": {
+            "For_Each_Candidate": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b263cd36-c078-5c41-a72c-850ee4344ec4"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
