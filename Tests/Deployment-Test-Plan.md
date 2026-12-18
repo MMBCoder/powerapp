@@ -69,5 +69,7 @@ Procedure: [Documentation/New-Tenant-Quick-Start.md](../Documentation/New-Tenant
 | 2026-12-15 | Organisational tenant, Default environment (non-persistent) | DEP-A6 backend managed import + verification + uninstall | **Passed** | `Tests/Results/Tenant-Import-Validation.md` | automated (pac) |
 | 2026-12-15 | Local workstation (no tenant) | DEP-A7 setup/smoke-test flow validation and parity | **Passed** | `flow-validation.json`, `unit-tests.nunit.xml` | automated |
 | 2026-12-15 | Organisational tenant, Default environment (non-persistent) | DEP-A6 run 2: 6-flow managed import + verification + uninstall | **Passed** | `Tests/Results/Tenant-Import-Validation.md` (run 2) | automated (pac) |
+| 2026-12-18 | First target tenant (browser-only path) | DEP-B1 import of 1.0.0.0 | **Passed** ("imported with warnings": the expected `0x80040216` state-change-skipped lines) | import log | tenant admin |
+| 2026-12-18 | First target tenant | DEP-B5 smoke test of 1.0.0.0 | **Failed:** the test crashed in its own checks after the entry had been processed. Cause: WDL `empty()` on integers (`RequestedById`; the setup flow's group IDs and Title length were affected the same way). Fixed in 1.0.0.1, with a stricter evaluator and a static check added to `validate_flows.py`. Re-test pending | smoke-test report | tenant admin |
 | | Tenant A | DEP-01…15 or DEP-B1…B6, MT-* | Not executed | | |
 | | Tenant B | DEP-01…15 or DEP-B1…B6, MT-* | Not executed | | |

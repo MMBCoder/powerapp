@@ -752,8 +752,8 @@
                     {
                       "step": "Requester recorded from the signed-in identity",
                       "target": "@{concat('Item ', string(variables('varItemId')))}",
-                      "status": "@{if(and(not(empty(variables('varItem')?['RequestedById'])), equals(variables('varItem')?['RequestedById'], variables('varItem')?['AuthorId'])), 'Passed', 'Failed')}",
-                      "detail": "@{if(and(not(empty(variables('varItem')?['RequestedById'])), equals(variables('varItem')?['RequestedById'], variables('varItem')?['AuthorId'])), 'Requested By = the account that created the entry.', 'Requested By was not set to the creator.')}"
+                      "status": "@{if(and(not(equals(variables('varItem')?['RequestedById'], null)), equals(variables('varItem')?['RequestedById'], variables('varItem')?['AuthorId'])), 'Passed', 'Failed')}",
+                      "detail": "@{if(and(not(equals(variables('varItem')?['RequestedById'], null)), equals(variables('varItem')?['RequestedById'], variables('varItem')?['AuthorId'])), 'Requested By = the account that created the entry.', 'Requested By was not set to the creator.')}"
                     }
                   ],
                   "runAfter": {

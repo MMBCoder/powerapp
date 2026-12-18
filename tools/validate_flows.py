@@ -24,6 +24,8 @@ import wdl  # noqa: E402
 from flows import ENV_VARS, FLOWS, MAX_ATTEMPTS, param_name  # noqa: E402
 
 DEPLOY_FLOWS = {"CDP - Setup SharePoint List", "CDP - Run Smoke Test"}
+# Property names that hold numbers in SharePoint / flow outputs. WDL's empty() fails on numbers.
+NUMERIC_KEY = re.compile(r"(Id|ID|Count|Length|Attempts|statusCode|BaseTemplate|RoleTypeKind|Order|divisor|rowLimit)$")
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / "Solution" / "src" / "Workflows"
@@ -173,7 +175,7 @@ def static_checks(rep: Report, flows: dict[str, dict]) -> None:
                 rep.check(area, f"{n['name']} calls a child flow in this solution that responds", ok, target)
 
         # expressions
-        parse_errors, unknown_fn, ref_errors, long_expr = [], set(), [], []
+        parse_errors, unknown_fn, ref_errors, long_expr, numeric_empty = [], set(), [], [], []
         all_items = [(n, p, s) for n in nodes for p, s in strings(n["action"])]
         all_items += [({"name": trig_name, "action": trig, "container": "", "loops": ()}, p, s) for p, s in strings(trig)]
         for n, path, s in all_items:
@@ -191,6 +193,10 @@ def static_checks(rep: Report, flows: dict[str, dict]) -> None:
                     fn = call.value
                     if fn not in wdl.KNOWN_FUNCTIONS:
                         unknown_fn.add(fn)
+                    if fn == "empty" and call.args and call.args[0].kind == "index" and call.args[0].args[0].kind == "lit":
+                        key = str(call.args[0].args[0].value)
+                        if NUMERIC_KEY.search(key):
+                            numeric_empty.append(f"{n['name']}: empty(...['{key}'])")
                     arg = call.args[0].value if call.args and call.args[0].kind == "lit" else None
                     if fn in REF_FUNCS:
                         tgt = by_name.get(arg)
@@ -212,6 +218,8 @@ def static_checks(rep: Report, flows: dict[str, dict]) -> None:
         rep.check(area, "only documented WDL functions are used", not unknown_fn, ", ".join(sorted(unknown_fn)))
         rep.check(area, "all action/variable/parameter/loop references resolve", not ref_errors, "; ".join(ref_errors[:8]))
         rep.check(area, f"no expression exceeds {LIMITS['expression_chars']} characters", not long_expr, "; ".join(long_expr))
+        rep.check(area, "empty() is never applied to a numeric field (it fails on integers; test for null instead)",
+                  not numeric_empty, "; ".join(numeric_empty[:6]))
 
         if fname in DEPLOY_FLOWS:
             # A step that runs after another step FAILED could hide that failure. Inside the stages of
@@ -538,6 +546,11 @@ def setup_tests(rep: Report, flows: dict[str, dict]) -> None:
     title = next(d for d in defs if d["name"] == "Title")
     rep.check(area, "built-in Title becomes 'Project Name', required, max 120",
               title["builtInUpdate"] == {"Title": "Project Name", "Required": True, "MaxLength": 120}, json.dumps(title.get("builtInUpdate")))
+    ev_t = deploy_context(doc)
+    ev_t.ctx.items["For_Each_Field"] = title
+    title_log = ev_t.eval_value(action(doc, "Log_Builtin_Field_Updated")["inputs"]["value"]["detail"])
+    rep.check(area, "regression: the Title rename report line works with the numeric maximum length",
+              title_log == "Display name 'Project Name', maximum length 120.", title_log)
     ticket = next(d for d in defs if d["name"] == "TicketNumber")
     ev = deploy_context(doc)
     ev.ctx.items["For_Each_Field"] = ticket
@@ -650,6 +663,11 @@ def setup_tests(rep: Report, flows: dict[str, dict]) -> None:
         removable[key] = [b["Name"] for b in run_query(ev, doc, f"Filter_{key}_Removable")]
     rep.check(area, "site Members lose Edit on the list (Limited Access kept); owners untouched",
               removable == {"Members": ["Edit"], "Visitors": []}, json.dumps(removable))
+    present = [ev.eval_value(action(doc, f"Condition_{k}_Group_Present")["expression"]) for k in ("Members", "Visitors")]
+    ev.ctx.outputs["Http_Get_Associated_Groups"] = {"statusCode": 200, "body": {"AssociatedMemberGroup": None, "AssociatedVisitorGroup": None}}
+    absent = [ev.eval_value(action(doc, f"Condition_{k}_Group_Present")["expression"]) for k in ("Members", "Visitors")]
+    rep.check(area, "regression: group-present checks work on numeric group IDs (no empty() on integers)",
+              present == [True, True] and absent == [False, False], f"{present} {absent}")
     ev = deploy_context(doc, trigger_body={"text": "asha@fabrikam.com; ravi@fabrikam.com,, cdp-leads@fabrikam.com ;", "text_1": ""})
     entries = [e.strip() for e in run_query(ev, doc, "Filter_Requester_Entries")]
     none = run_query(ev, doc, "Filter_Reviewer_Entries")

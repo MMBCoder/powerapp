@@ -2232,7 +2232,7 @@
                                       "step": "Column",
                                       "target": "@{items('For_Each_Field')?['name']}",
                                       "status": "Updated",
-                                      "detail": "@{concat('Display name ''', items('For_Each_Field')?['displayName'], '''', if(empty(items('For_Each_Field')?['builtInUpdate']?['MaxLength']), '', concat(', maximum length ', string(items('For_Each_Field')?['builtInUpdate']?['MaxLength']))), '.')}"
+                                      "detail": "@{concat('Display name ''', items('For_Each_Field')?['displayName'], '''', if(not(equals(items('For_Each_Field')?['builtInUpdate']?['MaxLength'], null)), concat(', maximum length ', string(items('For_Each_Field')?['builtInUpdate']?['MaxLength'])), ''), '.')}"
                                     }
                                   },
                                   "runAfter": {},
@@ -3812,7 +3812,7 @@
                     },
                     "Condition_Grant_Possible": {
                       "type": "If",
-                      "expression": "@and(not(empty(first(coalesce(body('Http_Find_Grant_Group')?['value'], createArray()))?['Id'])), not(empty(first(body('Filter_Grant_Role'))?['Id'])))",
+                      "expression": "@and(not(equals(first(coalesce(body('Http_Find_Grant_Group')?['value'], createArray()))?['Id'], null)), not(equals(first(body('Filter_Grant_Role'))?['Id'], null)))",
                       "actions": {
                         "Http_Grant_Group_Role": {
                           "type": "OpenApiConnection",
@@ -4246,7 +4246,7 @@
                 },
                 "Condition_Members_Group_Present": {
                   "type": "If",
-                  "expression": "@not(empty(body('Http_Get_Associated_Groups')?['AssociatedMemberGroup']?['Id']))",
+                  "expression": "@not(equals(body('Http_Get_Associated_Groups')?['AssociatedMemberGroup']?['Id'], null))",
                   "actions": {
                     "Filter_Members_Assignment": {
                       "type": "Query",
@@ -4424,7 +4424,7 @@
                 },
                 "Condition_Visitors_Group_Present": {
                   "type": "If",
-                  "expression": "@not(empty(body('Http_Get_Associated_Groups')?['AssociatedVisitorGroup']?['Id']))",
+                  "expression": "@not(equals(body('Http_Get_Associated_Groups')?['AssociatedVisitorGroup']?['Id'], null))",
                   "actions": {
                     "Filter_Visitors_Assignment": {
                       "type": "Query",

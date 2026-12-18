@@ -62,6 +62,12 @@ def status_200(action: str) -> str:
     return f"equals(outputs({lit(action)})?['statusCode'], 200)"
 
 
+def has_value(expr: str) -> str:
+    """True when expr is not null. Use this, not empty(), for numbers (IDs, lengths): WDL's empty()
+    accepts only strings, arrays and objects and FAILS on an integer."""
+    return f"not(equals({expr}, null))"
+
+
 def log(seq: Seq, name: str, step: str, target: str, status: str, detail: str, after: dict | None = None) -> str:
     """Append one report row. target/detail are JSON string values (plain text or @{...} templates)."""
     return seq.add(name, append_array("varLog", {"step": step, "target": target, "status": status, "detail": detail}), after=after)
@@ -425,9 +431,10 @@ def _setup_fields(s: Seq) -> None:
     bi = usable.sub("builtin")
     bi.add("Http_Update_Builtin_Field", sp_merge(SITE, by_id, E(f"string({FI}?['builtInUpdate'])"), A))
     bi_ok = bi.sub("builtinok")
+    max_length = f"{FI}?['builtInUpdate']?['MaxLength']"
     log(bi_ok, "Log_Builtin_Field_Updated", "Column", I(name), "Updated", I(
-        f"concat('Display name ''', {FI}?['displayName'], '''', if(empty({FI}?['builtInUpdate']?['MaxLength']), '', "
-        f"concat(', maximum length ', string({FI}?['builtInUpdate']?['MaxLength']))), '.')"))
+        f"concat('Display name ''', {FI}?['displayName'], '''', if({has_value(max_length)}, "
+        f"concat(', maximum length ', string({max_length})), ''), '.')"))
     bi_bad = bi.sub("builtinbad")
     log(bi_bad, "Log_Builtin_Field_Failed", "Column", I(name), "Warning", I(
         "concat('Could not rename the built-in column: ', " + F.sp_error("Http_Update_Builtin_Field")
@@ -600,7 +607,7 @@ def _setup_security(s: Seq) -> None:
     cannot = gg.sub("cannot")
     log(cannot, "Log_Grant_Impossible", "List permissions", I(f"{GG}?['title']"), "Failed", I(
         f"concat('Cannot grant ''', {GG}?['role'], ''': the group or the permission level is missing (see the rows above).')"))
-    gg.add("Condition_Grant_Possible", condition(E(f"and(not(empty({gid})), not(empty({rid})))"), can, cannot))
+    gg.add("Condition_Grant_Possible", condition(E(f"and({has_value(gid)}, {has_value(rid)})"), can, cannot))
     p.add("For_Each_Group_Grant", foreach(E("outputs('Compose_Group_Definitions')"), gg), after=ra(("Http_Get_Role_Ids", ANY)))
     last = guarded(sec, "List_Permissions", p, "List permissions", "Grants", after=ra((last, AFTER_CATCH)))
 
@@ -649,7 +656,7 @@ def _setup_security(s: Seq) -> None:
         absent = rv.sub(key.lower() + "absent")
         log(absent, f"Log_{key}_Absent", "List permissions", f"Site {key.lower()} group", "Skipped", f"The site has no associated {key.lower()} group.")
         # Succeeded only: an unexpected failure must stop the scope so its catch reports it.
-        rv.add(f"Condition_{key}_Group_Present", condition(E(f"not(empty({gid_k}))"), present, absent), after=ra(previous))
+        rv.add(f"Condition_{key}_Group_Present", condition(E(has_value(gid_k)), present, absent), after=ra(previous))
         previous = f"Condition_{key}_Group_Present"
     last = guarded(sec, "Remove_Site_Groups", rv, "List permissions", "Site Members/Visitors", after=ra((last, AFTER_CATCH)), status="Warning")
 
@@ -797,6 +804,8 @@ def smoke_test_flow() -> dict:
         "'-', formatNumber(variables('varItemId'), '000000'))")), after=ra(("Until_Processed", ANY)))
     expected = "outputs('Compose_Expected_Ticket')"
     sent_to_me = f"coalesce(body('Http_Get_Connection_User')?['Email'], {V}?['RequesterEmail'], 'the connection account')"
+    requested_by = f"{V}?['RequestedById']"           # an integer: never pass it to empty()
+    requester_ok = f"and({has_value(requested_by)}, equals({requested_by}, {V}?['AuthorId']))"
     checks = [
         ("Request processed by the flows", f"equals({fps}, 'Processed')",
          f"if(equals({fps}, 'Processed'), concat('FlowProcessingStatus = Processed after about ', {minutes}, ' minute(s).'), "
@@ -817,9 +826,8 @@ def smoke_test_flow() -> dict:
         ("Item permissions", f"if({cfg('lockdown')}, equals({V}?['ItemSecurityStatus'], 'Restricted'), equals({V}?['ItemSecurityStatus'], 'Not Applicable'))",
          f"concat('ItemSecurityStatus = ', coalesce({V}?['ItemSecurityStatus'], 'Pending'), if({cfg('lockdown')}, "
          "' (expected Restricted: the requester keeps Read access only).', ' (expected Not Applicable: item lockdown is turned off).'))"),
-        ("Requester recorded from the signed-in identity", f"and(not(empty({V}?['RequestedById'])), equals({V}?['RequestedById'], {V}?['AuthorId']))",
-         f"if(and(not(empty({V}?['RequestedById'])), equals({V}?['RequestedById'], {V}?['AuthorId'])), "
-         "'Requested By = the account that created the entry.', 'Requested By was not set to the creator.')"),
+        ("Requester recorded from the signed-in identity", requester_ok,
+         f"if({requester_ok}, 'Requested By = the account that created the entry.', 'Requested By was not set to the creator.')"),
     ]
     w.add("Compose_Check_Results", compose([
         {"step": label, "target": I("concat('Item ', string(variables('varItemId')))"), "status": I(f"if({cond}, 'Passed', 'Failed')"),

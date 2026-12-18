@@ -413,18 +413,24 @@ class Evaluator:
     def f_workflow(self):
         return {"run": {"name": self.ctx.run_name}, "name": "test-flow"}
 
-    # ---- logic (EAGER on purpose)
+    # ---- logic (EAGER on purpose; as strict about types as the real engine)
+    @staticmethod
+    def _need_bool(fn, x):
+        if not isinstance(x, bool):
+            raise WdlEvalError(f"The template language function '{fn}' expects boolean parameters; got {type(x).__name__} {x!r}")
+        return x
+
     def f_if(self, cond, a, b):
-        return a if cond else b
+        return a if self._need_bool("if", cond) else b
 
     def f_and(self, *xs):
-        return all(bool(x) for x in xs)
+        return all(self._need_bool("and", x) for x in xs)
 
     def f_or(self, *xs):
-        return any(bool(x) for x in xs)
+        return any(self._need_bool("or", x) for x in xs)
 
     def f_not(self, x):
-        return not bool(x)
+        return not self._need_bool("not", x)
 
     def f_equals(self, a, b):
         return _eq(a, b)
@@ -442,6 +448,10 @@ class Evaluator:
         return a <= b
 
     def f_empty(self, x):
+        # Real engine: "The template language function 'empty' expects its parameter to be an
+        # object, an array or a string. The provided value is of type 'Integer'." Null is allowed.
+        if x is not None and not isinstance(x, (str, list, dict)):
+            raise WdlEvalError(f"The template language function 'empty' expects an object, an array or a string; got {type(x).__name__} {x!r}")
         return _empty(x)
 
     def f_coalesce(self, *xs):
@@ -452,6 +462,11 @@ class Evaluator:
 
     # ---- strings
     def f_concat(self, *xs):
+        # Project convention, stricter than strictly necessary: numbers and booleans go through
+        # string() first, so no expression depends on implicit conversion.
+        for x in xs:
+            if isinstance(x, (bool, int, float)):
+                raise WdlEvalError(f"concat() argument {x!r} is a {type(x).__name__}; wrap it in string()")
         return "".join(_s(x) for x in xs)
 
     def f_string(self, x):
@@ -496,8 +511,8 @@ class Evaluator:
         return _need_str("split", s).split(_need_str("split", sep))
 
     def f_length(self, x):
-        if x is None:
-            raise WdlEvalError("length() of null")
+        if not isinstance(x, (str, list, dict)):
+            raise WdlEvalError(f"length() expects a string or an array; got {type(x).__name__} {x!r}")
         return len(x)
 
     def f_indexOf(self, s, sub):

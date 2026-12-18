@@ -33,7 +33,7 @@ SRC = ROOT / "Solution" / "src"
 
 SOLUTION_UNIQUE_NAME = "CDPProjectIntake"
 SOLUTION_DISPLAY_NAME = "CDP Project Intake"
-SOLUTION_VERSION = "1.0.0.0"
+SOLUTION_VERSION = "1.0.0.1"
 SOLUTION_DESCRIPTION = "CDP Project Intake: request intake app, ticket generation and notifications. Multi-tenant: all tenant values are environment variables and connection references."
 PUBLISHER = {
     "unique": "cdpdelivery",

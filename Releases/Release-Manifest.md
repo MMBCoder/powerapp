@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Solution | CDP Project Intake (`CDPProjectIntake`), publisher `cdp` |
-| Target version | 1.0.0.0 |
+| Target version | 1.0.0.1 |
 | Manifest date | 2026-12-15 |
 | Release state | **Release candidate (source). No binaries released.** |
 
