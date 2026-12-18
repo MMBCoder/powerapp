@@ -453,7 +453,6 @@
                               FillPortions: =0
                               Height: =CountRows(nfHowItWorks) * Self.TemplateSize
                               Items: =nfHowItWorks
-                              Layout: =Layout.Vertical
                               ShowScrollbar: =false
                               TemplatePadding: =0
                               TemplateSize: =58

@@ -420,7 +420,6 @@ Screens:
                                   If(locSortNewest, SortOrder.Descending, SortOrder.Ascending)
                               )
                           )
-                        Layout: =Layout.Vertical
                         OnSelect: |-
                           =Set(gblSelectedRequestId, ThisItem.ID);
                           Navigate(scrRequestDetails, ScreenTransition.Fade)

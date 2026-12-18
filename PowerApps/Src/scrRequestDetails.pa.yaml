@@ -426,7 +426,6 @@ Screens:
                               FillPortions: =0
                               Height: =CountRows(gblSelectedRequest.Attachments) * Self.TemplateSize
                               Items: =gblSelectedRequest.Attachments
-                              Layout: =Layout.Vertical
                               ShowScrollbar: =false
                               TemplatePadding: =0
                               TemplateSize: =40

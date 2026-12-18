@@ -8,8 +8,11 @@ environment receives the app through the exported solution. If you are deploying
 tenant, you can instead do it directly in that tenant's environment.
 
 > Status: the source passes Microsoft's pa.yaml schema, a property check against Microsoft's
-> control templates and Microsoft's Power Fx parser (`build.ps1`, steps 4-5). Pasting into Studio
-> has **not** been performed yet - this guide is the procedure for doing it, including fallbacks.
+> control templates and Microsoft's Power Fx parser (`build.ps1`, steps 4-5). The first real
+> paste into Studio (2026-12-18) rejected one property, the galleries' `Layout` (in YAML a
+> gallery's direction comes from its Variant). That property has been removed, and
+> `tools/validate_app.py` now rejects it. A complete paste of all five screens has not been
+> confirmed yet.
 
 ## Prerequisites
 
@@ -72,9 +75,12 @@ For each screen, **in this order** (`01` … `05`):
 4. In Studio select the screen in the Tree view and **paste** (Ctrl+V, or right-click → Paste).
    Studio recognises Power Apps YAML on the clipboard and creates the controls with their names
    and formulas.
-5. If Studio reports a problem with a control **version**, use
-   `NN-<screen>.controls.unversioned.pa.yaml` instead (identical, without `@x.y.z`; Studio then
-   uses its current control versions).
+5. Read Studio's messages by their type:
+   * **`warning PA2105 … GroupContainer@1.4.0 … older than the current version`**: harmless. Studio
+     uses its current version and pastes anyway. To avoid these warnings, paste
+     `NN-<screen>.controls.unversioned.pa.yaml` instead (identical, without `@x.y.z`).
+   * **`error …`**: the paste is refused. Note the line number and the message, and report it,
+     because the source needs a fix.
 
 Delete the default `Screen1` and make sure `scrHome` is first in the Tree view.
 
