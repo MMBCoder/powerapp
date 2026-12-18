@@ -16,10 +16,17 @@ tenant, you can instead do it directly in that tenant's environment.
 > * the label `IsErrorMessage`;
 > * the date picker `SelectedDateFill`.
 >
-> They also rejected the form value `Layout: vertical`; Studio wants `Vertical`. All of these are
-> fixed on every screen, and `tools/validate_app.py` now rejects them. A complete paste of all
-> five screens has not been confirmed yet. In particular, the controls inside the New Request
-> form were not checked by Studio, because it stopped at the form's `Layout` error.
+> They also rejected the form value `Layout: vertical` (Studio wants `Vertical`) and the old
+> data-card variant names such as `textualEditCard`. Current Studio uses:
+>
+> * `ClassicTextualEdit` and `ClassicDateEdit` for the cards, and `Variant: Classic` for the
+>   form. These are taken from a real Studio export.
+> * `ClassicAttachmentsEdit` for the attachments card. This one is inferred from the same naming
+>   rule and is still unconfirmed.
+>
+> All of these are fixed, and `tools/validate_app.py` now enforces them. A complete paste of all
+> five screens has not been confirmed yet. If Studio rejects `ClassicAttachmentsEdit`, rebuild
+> only the attachments part as described in "Fallback for the New Request form" below.
 
 ## Prerequisites
 

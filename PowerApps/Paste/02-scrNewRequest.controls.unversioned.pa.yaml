@@ -406,6 +406,7 @@
                                 ="Business requirements, technical specifications, process or architecture documents, spreadsheets or PDFs. Up to " & nfMaxAttachments & " files, " & nfMaxAttachmentSizeMB & " MB each. You can remove a file before you submit."
                         - frmNewRequest:
                             Control: Form
+                            Variant: Classic
                             Layout: Vertical
                             Properties:
                               AlignInContainer: =AlignInContainer.Stretch
@@ -439,7 +440,7 @@
                             Children:
                               - crdNewTitle:
                                   Control: TypedDataCard
-                                  Variant: textualEditCard
+                                  Variant: ClassicTextualEdit
                                   Properties:
                                     DataField: ="Title"
                                     Default: =ThisItem.'Project Name'
@@ -450,7 +451,7 @@
                                     Width: =Parent.Width
                               - crdNewDescription:
                                   Control: TypedDataCard
-                                  Variant: textualMultiLineEditCard
+                                  Variant: ClassicTextualEdit
                                   Properties:
                                     DataField: ="Description"
                                     Default: =ThisItem.'Project Description'
@@ -461,7 +462,7 @@
                                     Width: =Parent.Width
                               - crdNewGoLive:
                                   Control: TypedDataCard
-                                  Variant: dateEditCard
+                                  Variant: ClassicDateEdit
                                   Properties:
                                     DataField: ="ExpectedGoLiveDate"
                                     Default: =ThisItem.'Expected Go-Live Date'
@@ -472,7 +473,7 @@
                                     Width: =Parent.Width
                               - crdNewRequesterEmail:
                                   Control: TypedDataCard
-                                  Variant: textualEditCard
+                                  Variant: ClassicTextualEdit
                                   Properties:
                                     DataField: ="RequesterEmail"
                                     Default: =ThisItem.'Requester Email'
@@ -483,7 +484,7 @@
                                     Width: =Parent.Width
                               - crdNewSubmissionDate:
                                   Control: TypedDataCard
-                                  Variant: dateEditCard
+                                  Variant: ClassicDateEdit
                                   Properties:
                                     DataField: ="SubmissionDate"
                                     Default: =ThisItem.'Submission Date'
@@ -494,7 +495,7 @@
                                     Width: =Parent.Width
                               - crdNewAttachments:
                                   Control: TypedDataCard
-                                  Variant: attachmentsEditCard
+                                  Variant: ClassicAttachmentsEdit
                                   Properties:
                                     BorderStyle: =BorderStyle.None
                                     DataField: ="{Attachments}"

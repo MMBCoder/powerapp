@@ -36,7 +36,11 @@ SCHEMA_FILE = ROOT / "tools" / "reference" / "pa.schema.v3.yaml"
 
 KNOWN_VARIANTS = {
     "GroupContainer@1.4.0": {"AutoLayout", "ManualLayout"},
-    "TypedDataCard@1.0.5": {"textualEditCard", "textualMultiLineEditCard", "dateEditCard", "attachmentsEditCard"},
+    # Current Studio YAML names (PA2109 "Unknown variant 'textualEditCard'" on a real paste,
+    # 2026-12-18). ClassicTextualEdit/ClassicDateEdit and the form's "Classic" are taken from a
+    # real Studio export; ClassicAttachmentsEdit follows the same rule (inferred, unconfirmed).
+    "TypedDataCard@1.0.5": {"ClassicTextualEdit", "ClassicDateEdit", "ClassicAttachmentsEdit"},
+    "Form@2.4.0": {"Classic"},
     "Gallery@2.15.0": {"BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0", "BrowseLayout_Vertical_OneTextVariant_ver5.0"},
 }
 # Properties that exist in Microsoft's control templates (the catalog) but that Power Apps Studio
