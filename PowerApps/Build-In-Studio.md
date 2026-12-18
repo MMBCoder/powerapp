@@ -9,10 +9,17 @@ tenant, you can instead do it directly in that tenant's environment.
 
 > Status: the source passes Microsoft's pa.yaml schema, a property check against Microsoft's
 > control templates and Microsoft's Power Fx parser (`build.ps1`, steps 4-5). The first real
-> paste into Studio (2026-12-18) rejected one property, the galleries' `Layout` (in YAML a
-> gallery's direction comes from its Variant). That property has been removed, and
-> `tools/validate_app.py` now rejects it. A complete paste of all five screens has not been
-> confirmed yet.
+> pastes into Studio (2026-12-18, scrHome and scrNewRequest) rejected three properties that
+> Microsoft's templates list but Studio's YAML paste refuses:
+>
+> * the galleries' `Layout` (in YAML a gallery's direction comes from its Variant);
+> * the label `IsErrorMessage`;
+> * the date picker `SelectedDateFill`.
+>
+> They also rejected the form value `Layout: vertical`; Studio wants `Vertical`. All of these are
+> fixed on every screen, and `tools/validate_app.py` now rejects them. A complete paste of all
+> five screens has not been confirmed yet. In particular, the controls inside the New Request
+> form were not checked by Studio, because it stopped at the form's `Layout` error.
 
 ## Prerequisites
 

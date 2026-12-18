@@ -273,7 +273,6 @@ Screens:
                                     IconBackground: =gblTheme.Primary
                                     IconFill: =gblTheme.OnPrimary
                                     InputTextPlaceholder: ="Any date"
-                                    SelectedDateFill: =gblTheme.Primary
                                     Size: =12
                                     Width: =Parent.Width
                         - conMyToField:
@@ -313,7 +312,6 @@ Screens:
                                     IconBackground: =gblTheme.Primary
                                     IconFill: =gblTheme.OnPrimary
                                     InputTextPlaceholder: ="Any date"
-                                    SelectedDateFill: =gblTheme.Primary
                                     Size: =12
                                     Width: =Parent.Width
                         - conMyFilterButtons:

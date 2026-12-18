@@ -190,7 +190,6 @@ Screens:
                                           FillPortions: =1
                                           Font: =nfFont
                                           Height: =20
-                                          IsErrorMessage: =true
                                           Live: =Live.Assertive
                                           PaddingLeft: =0
                                           Size: =11
@@ -284,7 +283,6 @@ Screens:
                                           FillPortions: =1
                                           Font: =nfFont
                                           Height: =20
-                                          IsErrorMessage: =true
                                           Live: =Live.Assertive
                                           PaddingLeft: =0
                                           Size: =11
@@ -344,7 +342,6 @@ Screens:
                                     InputTextPlaceholder: ="Select a date"
                                     IsEditable: =false
                                     PaddingLeft: =12
-                                    SelectedDateFill: =gblTheme.Primary
                                     Size: =13
                                     Width: =If(App.ActiveScreen.Size = ScreenSize.Small, Parent.Width, 280)
                               - conNewGoLiveMeta:
@@ -363,7 +360,6 @@ Screens:
                                           FillPortions: =1
                                           Font: =nfFont
                                           Height: =20
-                                          IsErrorMessage: =true
                                           Live: =Live.Assertive
                                           PaddingLeft: =0
                                           Size: =11
@@ -417,7 +413,7 @@ Screens:
                                       ="Business requirements, technical specifications, process or architecture documents, spreadsheets or PDFs. Up to " & nfMaxAttachments & " files, " & nfMaxAttachmentSizeMB & " MB each. You can remove a file before you submit."
                               - frmNewRequest:
                                   Control: Form@2.4.0
-                                  Layout: vertical
+                                  Layout: Vertical
                                   Properties:
                                     AlignInContainer: =AlignInContainer.Stretch
                                     BorderThickness: =0
@@ -560,7 +556,6 @@ Screens:
                                                 Color: =nfColorError
                                                 Font: =nfFont
                                                 Height: =20
-                                                IsErrorMessage: =true
                                                 Live: =Live.Assertive
                                                 PaddingLeft: =0
                                                 Size: =11

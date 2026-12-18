@@ -40,12 +40,17 @@ KNOWN_VARIANTS = {
     "Gallery@2.15.0": {"BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0", "BrowseLayout_Vertical_OneTextVariant_ver5.0"},
 }
 # Properties that exist in Microsoft's control templates (the catalog) but that Power Apps Studio
-# rejects when Power Apps YAML is pasted. Evidence: a real Studio paste on 2026-12-18 returned
-# "error PA2108 : Unknown property 'Layout' for control type 'Gallery@2.15.0' and variant
-# 'BrowseLayout_Vertical_...'" - in YAML a gallery's direction comes from its Variant.
+# rejects when Power Apps YAML is pasted ("error PA2108 : Unknown property ..."). Evidence: real
+# Studio pastes on 2026-12-18 (scrHome, scrNewRequest). In YAML a gallery's direction comes from
+# its Variant.
 STUDIO_REJECTED_PROPERTIES = {
     "Gallery@2.15.0": {"Layout"},
+    "Label@2.5.1": {"IsErrorMessage"},
+    "Classic/DatePicker@2.4.0": {"SelectedDateFill"},
 }
+# Control-level `Layout` key: forms only, and Studio wants the capitalised value
+# ("error PA1012 : Invalid value for Layout." for `vertical`; Studio's own export writes `Vertical`).
+FORM_LAYOUT_VALUES = {"Vertical", "Horizontal"}
 CONTROL_PREFIXES = ("lbl", "btn", "txt", "dte", "drp", "gal", "frm", "crd", "att", "tmr", "img", "ico", "con", "rct")
 SP_BUILTIN_DISPLAY = {"ID", "Created", "Modified", "Created By", "Modified By", "Attachments", "Title"}
 EXTERNAL_NAMES = {"CDP_Project_Intake": "SharePoint list data source", "CDPGetAppConfiguration": "Power Automate flow (CDP Get App Configuration)"}
@@ -155,6 +160,8 @@ def main() -> int:
             continue
         if ctype in KNOWN_VARIANTS and ctrl.get("Variant") not in KNOWN_VARIANTS[ctype]:
             bad_variants.append(f"{n['name']}: {ctrl.get('Variant')}")
+        if "Layout" in ctrl and (not ctype.startswith("Form@") or ctrl["Layout"] not in FORM_LAYOUT_VALUES):
+            bad_variants.append(f"{n['name']}: Layout '{ctrl['Layout']}' (forms only; Vertical or Horizontal)")
         allowed = set(cat["properties"]) - STUDIO_REJECTED_PROPERTIES.get(ctype, set())
         if n["parent_type"] == "GroupContainer@1.4.0" and n["parent_variant"] == "AutoLayout":
             allowed |= set(CATALOG["autoLayoutChildProperties"])
