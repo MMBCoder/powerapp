@@ -11,6 +11,7 @@ Both flows email a table (to the Admin Alert Email, else the Team Email) and sho
 
 | Report row / symptom | Likely cause | Fix |
 |---|---|---|
+| Import says "imported with warnings"; the log shows `0x80040216` "Workflow state change was skipped … because no state change was requested" for each flow | Expected: the flows are shipped turned off, so the importer has nothing to switch on | Nothing to fix. Confirm that *CDP Project Intake* is in the Solutions list, then continue with the setup flow |
 | Flow will not turn on: connection or "invalid connection reference" | Connection reference not bound, or the connection needs re-sign-in | Solutions → CDP Project Intake → Connection references → open each → select a working connection |
 | Run fails immediately: action blocked by policy / DLP | The environment's data policy separates SharePoint and Outlook, or blocks *Send an HTTP request to SharePoint* | Ask the Power Platform admin to allow both connectors in the same group and that action for this environment |
 | *Site access* Failed: "missing these rights … Manage Lists / Create Groups / Manage Permissions" | The SharePoint connection's account is not a site owner | Add the account to the site's Owners, or rebind *CDP Intake - SharePoint* to a site owner's connection; run again |

@@ -98,6 +98,12 @@ views and permissions. If you skip this step, the setup flow creates the list it
 4. Select **Import** and wait for *Successfully imported*. All flows arrive turned off. That is
    intentional.
 
+   Power Apps may instead say *imported with warnings*, and the downloadable log may show, once
+   per flow, **0x80040216 – "Workflow state change was skipped … because no state change was
+   requested"**. That is expected and is not an error: it only means the flows were left off. The
+   import succeeded if the log's *Solution* sheet shows **Status: Processed** and **CDP Project
+   Intake** appears in your Solutions list.
+
 If you skipped a variable, set it now: **Solutions → CDP Project Intake → Environment variables**,
 open the variable, then select **+ New value**.
 
