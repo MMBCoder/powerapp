@@ -38,7 +38,7 @@ KNOWN_VARIANTS = {
     "GroupContainer@1.4.0": {"AutoLayout", "ManualLayout"},
     # Current Studio YAML names (PA2109 "Unknown variant 'textualEditCard'" on a real paste,
     # 2026-12-18). ClassicTextualEdit/ClassicDateEdit and the form's "Classic" are taken from a
-    # real Studio export; ClassicAttachmentsEdit follows the same rule (inferred, unconfirmed).
+    # real Studio export; ClassicAttachmentsEdit was inferred and then accepted by a real paste.
     "TypedDataCard@1.0.5": {"ClassicTextualEdit", "ClassicDateEdit", "ClassicAttachmentsEdit"},
     "Form@2.4.0": {"Classic"},
     "Gallery@2.15.0": {"BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0", "BrowseLayout_Vertical_OneTextVariant_ver5.0"},
@@ -51,6 +51,7 @@ STUDIO_REJECTED_PROPERTIES = {
     "Gallery@2.15.0": {"Layout"},
     "Label@2.5.1": {"IsErrorMessage"},
     "Classic/DatePicker@2.4.0": {"SelectedDateFill"},
+    "Attachments@2.3.0": {"IsInDataCard"},
 }
 # Control-level `Layout` key: forms only, and Studio wants the capitalised value
 # ("error PA1012 : Invalid value for Layout." for `vertical`; Studio's own export writes `Vertical`).

@@ -21,12 +21,12 @@ tenant, you can instead do it directly in that tenant's environment.
 >
 > * `ClassicTextualEdit` and `ClassicDateEdit` for the cards, and `Variant: Classic` for the
 >   form. These are taken from a real Studio export.
-> * `ClassicAttachmentsEdit` for the attachments card. This one is inferred from the same naming
->   rule and is still unconfirmed.
+> * `ClassicAttachmentsEdit` for the attachments card. This was inferred from the same naming rule
+>   and then accepted by a real paste.
 >
+> That paste also rejected the attachments control's `IsInDataCard`, which Studio sets itself.
 > All of these are fixed, and `tools/validate_app.py` now enforces them. A complete paste of all
-> five screens has not been confirmed yet. If Studio rejects `ClassicAttachmentsEdit`, rebuild
-> only the attachments part as described in "Fallback for the New Request form" below.
+> five screens has not been confirmed yet.
 
 ## Prerequisites
 

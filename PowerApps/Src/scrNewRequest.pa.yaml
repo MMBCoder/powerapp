@@ -534,7 +534,6 @@ Screens:
                                                 Fill: =nfColorSurfaceSubtle
                                                 Font: =nfFont
                                                 Height: =Parent.Height - 24
-                                                IsInDataCard: =true
                                                 ItemColor: =nfColorText
                                                 ItemErrorColor: =Color.White
                                                 ItemErrorFill: =nfColorError
